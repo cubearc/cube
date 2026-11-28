@@ -65,6 +65,7 @@ mod recipe;
 mod representation;
 mod rsa;
 mod sequence;
+mod signal_profiles;
 mod sm2;
 mod solresol;
 mod stream;
@@ -780,6 +781,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(image::image_pairs, module)?)?;
     module.add_function(wrap_pyfunction!(
         image_profiles::execute_image_profile,
+        module
+    )?)?;
+    module.add_function(wrap_pyfunction!(
+        signal_profiles::execute_signal_profile,
         module
     )?)?;
     module.add_function(wrap_pyfunction!(image::png_chunks, module)?)?;

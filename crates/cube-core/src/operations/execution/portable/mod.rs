@@ -29,6 +29,7 @@ mod numeric_analysis;
 mod reasoning;
 mod representation;
 mod sequence;
+mod signal;
 mod symbols;
 mod text;
 mod text_analysis;
@@ -67,6 +68,7 @@ const MODULES: &[(Supports, Invoke)] = &[
     (fractionation::supports, fractionation::execute),
     (puzzle_codes::supports, puzzle_codes::execute),
     (audio::supports, audio::execute),
+    (signal::supports, signal::execute),
     (blockchain::supports, blockchain::execute),
     (bounded_formats::supports, bounded_formats::execute),
     (files::supports, files::execute),
@@ -286,6 +288,7 @@ pub(super) fn validate(
     parameters: &Value,
     budget: super::Budget,
 ) -> Result<(), OperationError> {
+    let budget = crate::media::signal::profiles::bound_budget(operation, budget);
     prepare(operation, version, inputs, parameters, budget).map(|_| ())
 }
 pub(super) fn output_size(operation: &str, output: &Value) -> Result<usize, OperationError> {
@@ -301,6 +304,7 @@ pub(super) fn execute(
     budget: super::Budget,
     clock: Option<super::Elapsed<'_>>,
 ) -> Result<Value, OperationError> {
+    let budget = crate::media::signal::profiles::bound_budget(operation, budget);
     let (contract, inputs, effective) = prepare(operation, version, inputs, parameters, budget)?;
     let executor = resolve(operation).ok_or_else(|| {
         OperationError::new(

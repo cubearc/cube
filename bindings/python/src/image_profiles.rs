@@ -1,5 +1,5 @@
 //! Native image and byte objects at the shared Core image-profile boundary.
-use super::{discrete_transport::typed_document, file_error, image::PyImage, structured};
+use super::{discrete_transport::typed_value, file_error, image::PyImage, structured};
 use cube_core::{
     encoding,
     errors::{ErrorCode, OperationError},
@@ -20,15 +20,6 @@ use serde_json::{Map, Value, json};
 
 fn failure(id: &'static str, code: ErrorCode, message: &'static str) -> PyErr {
     file_error(OperationError::new(code, message).operation(id))
-}
-
-fn json_value(value: &Bound<'_, PyAny>, limit: usize, id: &'static str) -> PyResult<Value> {
-    // Use an array wrapper so JSON strings are treated as values, rather than document text.
-    let outer = PyList::new(value.py(), [value])?;
-    let text = typed_document(value.py(), outer.as_any(), limit, 2_500_000, 20, id, true)?;
-    serde_json::from_str::<[Value; 1]>(&text)
-        .map(|[value]| value)
-        .map_err(|_| failure(id, ErrorCode::InvalidInput, "use finite JSON values"))
 }
 
 /// Invoke a bounded image profile with native Image and bytes ports.
@@ -113,7 +104,7 @@ pub fn execute_image_profile<'py>(
                 }
                 json!(converted)
             }
-            _ => json_value(&value, input_limit, id)?,
+            _ => typed_value(&value, input_limit, id)?,
         };
         fields.insert(key, value);
     }
@@ -122,7 +113,7 @@ pub fn execute_image_profile<'py>(
         output_bytes: bound(contract.limits.max_output_bytes),
         ..Budget::default()
     };
-    let parameters = json_value(parameters.as_any(), input_limit, id)?;
+    let parameters = typed_value(parameters.as_any(), input_limit, id)?;
     let mut result = execution::invoke(
         id,
         contract.operation_version,

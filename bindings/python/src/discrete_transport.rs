@@ -4,6 +4,20 @@ use pyo3::{
     prelude::*,
     types::{PyBool, PyDict, PyFloat, PyInt, PyList, PyString},
 };
+use serde_json::Value;
+
+pub(super) fn typed_value(
+    value: &Bound<'_, PyAny>,
+    limit: usize,
+    op: &'static str,
+) -> PyResult<Value> {
+    // An array wrapper treats Python strings as input values rather than document text.
+    let outer = PyList::new(value.py(), [value])?;
+    let text = typed_document(value.py(), outer.as_any(), limit, 2_500_000, 20, op, true)?;
+    serde_json::from_str::<[Value; 1]>(&text)
+        .map(|[value]| value)
+        .map_err(|_| input(op, "input", "use finite JSON values"))
+}
 pub(super) fn invalid(op: &'static str, name: &'static str, msg: &str) -> PyErr {
     super::file_error(
         OperationError::new(ErrorCode::InvalidParameter, msg)

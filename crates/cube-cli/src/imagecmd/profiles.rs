@@ -2,7 +2,7 @@
 use cube_core::{
     errors::{ErrorCode, OperationError},
     image::advanced_catalog as profiles,
-    operations::execution::{self, Budget},
+    operations::execution,
 };
 use serde_json::json;
 use std::{error::Error, io::Write, path::PathBuf};
@@ -25,27 +25,8 @@ pub(crate) struct Args {
 
 pub(super) fn run(args: Args, output: &mut impl Write) -> Result<(), Box<dyn Error>> {
     let id = profiles::command(&args.profile).ok_or("unknown image profile")?;
-    let raw = args.input.read_bounded(profiles::MAX_DOCUMENT, id)?;
     let invalid = |message| OperationError::new(ErrorCode::InvalidInput, message).operation(id);
-    let request = cube_core::pipeline::json::parse_with_limits(
-        std::str::from_utf8(&raw)?,
-        profiles::MAX_DOCUMENT,
-        20,
-        2_500_000,
-    )
-    .map_err(|failure| (*failure.error).operation(id))?;
-    let fields = request
-        .as_object()
-        .ok_or_else(|| invalid("expected a named request object"))?;
-    if fields.len() != 2 || !fields.contains_key("inputs") || !fields.contains_key("parameters") {
-        return Err(invalid("request needs exactly inputs and parameters").into());
-    }
-    let budget = Budget {
-        input_bytes: profiles::MAX_DOCUMENT,
-        output_bytes: profiles::MAX_DOCUMENT,
-        ..Budget::default()
-    };
-    let result = execution::invoke(id, 1, &request["inputs"], &request["parameters"], budget)?;
+    let (result, budget) = crate::profilecmd::invoke(args.input, id, profiles::MAX_DOCUMENT)?;
     if let Some(path) = args.output {
         let port = args.port.as_deref().unwrap_or("output");
         let raster = result

@@ -54,7 +54,7 @@ fn number(p: &Value, k: &str) -> Result<u64, OperationError> {
         .or_else(|| p[k].as_str()?.parse().ok())
         .ok_or_else(invalid)
 }
-fn samples(value: &Value) -> Result<pcm::Samples, OperationError> {
+pub(super) fn samples(value: &Value) -> Result<pcm::Samples, OperationError> {
     let f = &value["format"];
     pcm::Samples::from_raw(
         wave::Format {

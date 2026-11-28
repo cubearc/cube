@@ -7,8 +7,8 @@ use crate::{
     errors::OperationError,
     operations::{Descriptor, Parameter, ParameterType, ParameterValue},
 };
-use serde::Serialize;
-#[derive(Clone, Copy, Debug, Default, Serialize, schemars::JsonSchema)]
+use serde::{Deserialize, Serialize};
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum FinalWindow {
     #[default]
@@ -16,6 +16,12 @@ pub enum FinalWindow {
     Pad,
 }
 impl FinalWindow {
+    pub(super) fn count(self, samples: usize, size: usize, hop: usize) -> usize {
+        match self {
+            Self::Drop => samples.checked_sub(size).map_or(0, |tail| 1 + tail / hop),
+            Self::Pad => samples.div_ceil(hop),
+        }
+    }
     pub fn parse(name: &str) -> Result<Self, OperationError> {
         match name {
             "drop" => Ok(Self::Drop),
@@ -86,16 +92,9 @@ pub fn analyze(samples: &Samples, options: Options) -> Result<Spectrogram, Opera
     const OP: &str = "audio.spectrogram";
     options.validate()?;
     let frames = samples.frames() as usize;
-    let windows = match options.final_window {
-        FinalWindow::Drop => {
-            if frames < options.fft_size {
-                0
-            } else {
-                1 + (frames - options.fft_size) / options.hop_size
-            }
-        }
-        FinalWindow::Pad => frames.div_ceil(options.hop_size),
-    };
+    let windows = options
+        .final_window
+        .count(frames, options.fft_size, options.hop_size);
     spectrum::check_shape(options.fft_size, windows, samples.channels().len(), OP)?;
     let starts: Vec<usize> = (0..windows).map(|w| w * options.hop_size).collect();
     let valid_frames = starts

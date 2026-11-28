@@ -89,6 +89,24 @@ print(rotated.width, rotated.height)
 The original image stays 2 × 1; rotation returns a new image. Use `Image.open(path)` to read a file and
 `image.save_png(path)` to save one.
 
+## Transform signals and read MIDI
+
+`cube.execute_signal_profile(operation, inputs, parameters)` accepts native
+`bytes` for named binary ports, including Standard MIDI File and SSTV PCM
+inputs. PCM `data` and tempo-source `smf` fields also accept `bytes`.
+Use `cube.Image` to inspect or save the optional SSTV image.
+
+```python
+import cube
+
+encoded = cube.execute_signal_profile("midi.vlq.encode", {"input": 480}, {})["output"]
+assert encoded == bytes([0x83, 0x60])
+report = cube.execute_signal_profile("midi.vlq.decode", {"input": encoded}, {})["output"]
+assert report == {"value": 480, "consumed": 2}
+```
+
+[Signal and MIDI profiles](../reference/topics/audio-analysis.md).
+
 ## Compose operations
 
 Pipelines can pass typed values between supported operations and retain selected

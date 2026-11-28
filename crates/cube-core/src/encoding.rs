@@ -17,6 +17,7 @@ use crate::Error;
 pub mod base58check;
 pub mod byte_text;
 mod execution;
+pub mod ita2;
 pub mod rfc4648;
 
 pub(crate) fn serialize_hex<S: serde::Serializer>(

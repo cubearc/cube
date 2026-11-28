@@ -454,3 +454,17 @@ const entropyWire: Uint8Array = cube.execute({
 void [riffWidth, entropyWire];
 // @ts-expect-error Raw LZ4 blocks need their exact decoded length.
 cube.execute({operation: 'binary.lz4.decode', version: 1, inputs: {data: expanded}, parameters: {mode: 'block'}});
+
+const midiValue: Uint8Array = cube.execute({
+  operation: 'midi.vlq.encode', version: 1, inputs: {input: 268435455},
+}).output;
+const midiBytesConsumed: number | string = cube.execute({
+  operation: 'midi.vlq.decode', version: 1, inputs: {input: midiValue},
+}).output.consumed;
+const fftReal: number = cube.execute({
+  operation: 'audio.signal.fft', version: 1, inputs: {input: {real: [1, 0]}},
+  parameters: {direction: 'forward'},
+}).output.values[0].re;
+void [midiBytesConsumed, fftReal];
+// @ts-expect-error MIDI byte ports require a Uint8Array.
+cube.execute({operation: 'midi.vlq.decode', version: 1, inputs: {input: 'g2A='}});

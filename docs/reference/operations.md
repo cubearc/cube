@@ -906,6 +906,2321 @@ Example:
 cube audio reverse sample.wav --output reversed.wav
 ```
 
+## audio.signal.bell202
+
+Measure and frame caller-aligned Bell 202 1200 baud tones with optional 8N1 bytes.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+| Output | `bytes` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "real": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "parameters": {
+    "sample_rate": 9600
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bell",
+  "type": "object",
+  "properties": {
+    "framing": {
+      "$ref": "#/$defs/BellFraming"
+    },
+    "sample_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "start_frame": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "symbol_start": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "default": 0,
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "default": 0,
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "default": 0,
+      "x-cube-integer": {
+        "default": 0,
+        "format": "uint",
+        "minimum": 0,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "BellFraming": {
+      "type": "string",
+      "enum": [
+        "bits",
+        "uart_8n1"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile bell202 --input request.json
+```
+
+## audio.signal.chroma
+
+Sum one-sided STFT power into twelve equal-temperament pitch classes and optionally normalize each frame.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "real": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "parameters": {
+    "fft_size": 8,
+    "hop_size": 8,
+    "sample_rate": 8
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chroma",
+  "type": "object",
+  "properties": {
+    "fft_size": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "maximum": 16384,
+          "minimum": 8,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "format": "uint",
+            "maximum": 16384,
+            "minimum": 8,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "x-cube-integer": {
+        "format": "uint",
+        "maximum": 16384,
+        "minimum": 8,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "final_window": {
+      "$ref": "#/$defs/FinalWindow",
+      "default": "drop"
+    },
+    "hop_size": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "maximum": 16384,
+          "minimum": 1,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "format": "uint",
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "x-cube-integer": {
+        "format": "uint",
+        "maximum": 16384,
+        "minimum": 1,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "normalization": {
+      "$ref": "#/$defs/Normalize"
+    },
+    "reference_hz": {
+      "type": "number",
+      "format": "double",
+      "default": 440.0,
+      "exclusiveMinimum": 0.0
+    },
+    "sample_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "exclusiveMinimum": 0.0
+    },
+    "start_frame": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "fft_size",
+    "hop_size"
+  ],
+  "$defs": {
+    "FinalWindow": {
+      "type": "string",
+      "enum": [
+        "drop",
+        "pad"
+      ]
+    },
+    "Normalize": {
+      "type": "string",
+      "enum": [
+        "none",
+        "l1"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile chroma --input request.json
+```
+
+## audio.signal.dct
+
+Compute an orthonormal DCT-II or DCT-III over a real vector or rectangular matrix.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": [
+      2
+    ]
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "columns": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "maximum": 256,
+      "minimum": 1
+    },
+    "direction": {
+      "$ref": "#/$defs/Direction",
+      "default": "dct2"
+    },
+    "rows": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "maximum": 256,
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Direction": {
+      "type": "string",
+      "enum": [
+        "dct2",
+        "dct3"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile dct --input request.json
+```
+
+## audio.signal.dft
+
+Compute the explicit complex direct Fourier sum on at most 256 values.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "real": [
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "parameters": {
+    "direction": "forward",
+    "sample_rate": 8
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "direction": {
+      "$ref": "#/$defs/Direction"
+    },
+    "normalization": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Normalization"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sample_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "exclusiveMinimum": 0.0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "direction"
+  ],
+  "$defs": {
+    "Direction": {
+      "type": "string",
+      "enum": [
+        "forward",
+        "inverse"
+      ]
+    },
+    "Normalization": {
+      "type": "string",
+      "enum": [
+        "none",
+        "inverse",
+        "ortho"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile dft --input request.json
+```
+
+## audio.signal.features
+
+Measure framed RMS, zero crossings, spectral centroid and positive normalized spectral flux.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "real": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "parameters": {
+    "fft_size": 4,
+    "hop_size": 4,
+    "sample_rate": 8
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stft",
+  "type": "object",
+  "properties": {
+    "fft_size": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "maximum": 16384,
+          "minimum": 1,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "format": "uint",
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "x-cube-integer": {
+        "format": "uint",
+        "maximum": 16384,
+        "minimum": 1,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "final_window": {
+      "$ref": "#/$defs/FinalWindow",
+      "default": "drop"
+    },
+    "hop_size": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "maximum": 16384,
+          "minimum": 1,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "format": "uint",
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "x-cube-integer": {
+        "format": "uint",
+        "maximum": 16384,
+        "minimum": 1,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "sample_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "exclusiveMinimum": 0.0
+    },
+    "start_frame": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "window": {
+      "$ref": "#/$defs/Window",
+      "default": "hann"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "fft_size",
+    "hop_size"
+  ],
+  "$defs": {
+    "FinalWindow": {
+      "type": "string",
+      "enum": [
+        "drop",
+        "pad"
+      ]
+    },
+    "Window": {
+      "type": "string",
+      "enum": [
+        "rectangular",
+        "hann",
+        "hamming"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile features --input request.json
+```
+
+## audio.signal.fft
+
+Compute bounded complex FFT and inverse FFT with explicit normalization and an optional frequency axis.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "real": [
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "parameters": {
+    "direction": "forward",
+    "sample_rate": 8
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "direction": {
+      "$ref": "#/$defs/Direction"
+    },
+    "normalization": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Normalization"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sample_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "exclusiveMinimum": 0.0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "direction"
+  ],
+  "$defs": {
+    "Direction": {
+      "type": "string",
+      "enum": [
+        "forward",
+        "inverse"
+      ]
+    },
+    "Normalization": {
+      "type": "string",
+      "enum": [
+        "none",
+        "inverse",
+        "ortho"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile fft --input request.json
+```
+
+## audio.signal.goertzel
+
+Measure ordered caller-selected frequencies using a phase-corrected generalized Goertzel recurrence.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "real": [
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "parameters": {
+    "frequencies_hz": [
+      0
+    ],
+    "sample_rate": 8
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Goertzel",
+  "type": "object",
+  "properties": {
+    "frequencies_hz": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "format": "double"
+      },
+      "maxItems": 256
+    },
+    "sample_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "exclusiveMinimum": 0.0
+    },
+    "window": {
+      "$ref": "#/$defs/Window",
+      "default": "rectangular"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "frequencies_hz"
+  ],
+  "$defs": {
+    "Window": {
+      "type": "string",
+      "enum": [
+        "rectangular",
+        "hann",
+        "hamming"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile goertzel --input request.json
+```
+
+## audio.signal.haar
+
+Transform an explicit power-of-two signal into packed orthonormal Haar bands or reconstruct it.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "samples": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "parameters": {
+    "direction": "forward"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Haar",
+  "type": "object",
+  "properties": {
+    "direction": {
+      "$ref": "#/$defs/Direction"
+    },
+    "levels": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "maximum": 18,
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "direction"
+  ],
+  "$defs": {
+    "Direction": {
+      "type": "string",
+      "enum": [
+        "forward",
+        "inverse"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile haar --input request.json
+```
+
+## audio.signal.hilbert
+
+Compute the analytic signal and optional envelope using a periodic finite-record Hilbert FFT mask.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "parameters": {
+    "envelope": true
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hilbert",
+  "type": "object",
+  "properties": {
+    "boundary": {
+      "$ref": "#/$defs/Boundary"
+    },
+    "envelope": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Boundary": {
+      "type": "string",
+      "enum": [
+        "periodic"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile hilbert --input request.json
+```
+
+## audio.signal.mel
+
+Measure linear power in bounded HTK Mel bands over a periodic Hann STFT.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "real": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "parameters": {
+    "fft_size": 8,
+    "hop_size": 8,
+    "sample_rate": 8
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mel",
+  "type": "object",
+  "properties": {
+    "bands": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "default": 20,
+          "maximum": 128,
+          "minimum": 20,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "default": 20,
+            "format": "uint",
+            "maximum": 128,
+            "minimum": 20,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "default": 20,
+      "x-cube-integer": {
+        "default": 20,
+        "format": "uint",
+        "maximum": 128,
+        "minimum": 20,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "fft_size": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "maximum": 16384,
+          "minimum": 8,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "format": "uint",
+            "maximum": 16384,
+            "minimum": 8,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "x-cube-integer": {
+        "format": "uint",
+        "maximum": 16384,
+        "minimum": 8,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "final_window": {
+      "$ref": "#/$defs/FinalWindow",
+      "default": "drop"
+    },
+    "hop_size": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "maximum": 16384,
+          "minimum": 1,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "format": "uint",
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "x-cube-integer": {
+        "format": "uint",
+        "maximum": 16384,
+        "minimum": 1,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "maximum_hz": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "minimum_hz": {
+      "type": "number",
+      "format": "double",
+      "default": 0.0
+    },
+    "sample_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "exclusiveMinimum": 0.0
+    },
+    "start_frame": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "fft_size",
+    "hop_size"
+  ],
+  "$defs": {
+    "FinalWindow": {
+      "type": "string",
+      "enum": [
+        "drop",
+        "pad"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile mel --input request.json
+```
+
+## audio.signal.mfcc
+
+Return orthonormal cepstral coefficients of floored natural log HTK Mel power.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "real": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "parameters": {
+    "fft_size": 8,
+    "hop_size": 8,
+    "sample_rate": 8
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mfcc",
+  "type": "object",
+  "properties": {
+    "bands": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "default": 20,
+          "maximum": 128,
+          "minimum": 20,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "default": 20,
+            "format": "uint",
+            "maximum": 128,
+            "minimum": 20,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "default": 20,
+      "x-cube-integer": {
+        "default": 20,
+        "format": "uint",
+        "maximum": 128,
+        "minimum": 20,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "coefficients": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "default": 13,
+          "maximum": 128,
+          "minimum": 1,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "default": 13,
+            "format": "uint",
+            "maximum": 128,
+            "minimum": 1,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "default": 13,
+      "x-cube-integer": {
+        "default": 13,
+        "format": "uint",
+        "maximum": 128,
+        "minimum": 1,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "fft_size": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "maximum": 16384,
+          "minimum": 8,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "format": "uint",
+            "maximum": 16384,
+            "minimum": 8,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "x-cube-integer": {
+        "format": "uint",
+        "maximum": 16384,
+        "minimum": 8,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "final_window": {
+      "$ref": "#/$defs/FinalWindow",
+      "default": "drop"
+    },
+    "hop_size": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "maximum": 16384,
+          "minimum": 1,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "format": "uint",
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "x-cube-integer": {
+        "format": "uint",
+        "maximum": 16384,
+        "minimum": 1,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "maximum_hz": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "minimum_hz": {
+      "type": "number",
+      "format": "double",
+      "default": 0.0
+    },
+    "sample_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "exclusiveMinimum": 0.0
+    },
+    "start_frame": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "fft_size",
+    "hop_size"
+  ],
+  "$defs": {
+    "FinalWindow": {
+      "type": "string",
+      "enum": [
+        "drop",
+        "pad"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile mfcc --input request.json
+```
+
+## audio.signal.mid_side
+
+Convert ordered stereo channels to and from normalized mid-side, with optional explicit PCM export.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+| Output | `pcm` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "planar": {
+        "channels": [
+          [
+            1.0,
+            -1.0
+          ],
+          [
+            0.0,
+            0.5
+          ]
+        ],
+        "sample_rate": 8000,
+        "start_frame": 20
+      }
+    }
+  },
+  "parameters": {
+    "direction": "forward"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MidSide",
+  "type": "object",
+  "properties": {
+    "direction": {
+      "$ref": "#/$defs/Direction"
+    },
+    "export": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Export"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "direction"
+  ],
+  "$defs": {
+    "Clip": {
+      "type": "string",
+      "enum": [
+        "error",
+        "saturate"
+      ]
+    },
+    "Direction": {
+      "type": "string",
+      "enum": [
+        "forward",
+        "inverse"
+      ]
+    },
+    "Export": {
+      "type": "object",
+      "properties": {
+        "bits_per_sample": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "clip": {
+          "$ref": "#/$defs/Clip"
+        },
+        "quantization": {
+          "$ref": "#/$defs/Quantization"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bits_per_sample",
+        "quantization"
+      ]
+    },
+    "Quantization": {
+      "type": "string",
+      "enum": [
+        "nearest_even"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile mid-side --input request.json
+```
+
+## audio.signal.peaks
+
+Select bounded local peaks with stable plateau, prominence and distance rules.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": [
+      0,
+      2,
+      2,
+      0
+    ]
+  },
+  "parameters": {
+    "minimum_prominence": 1,
+    "prominence_window": 2
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "minimum_distance": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "default": 1,
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "default": 1,
+            "format": "uint",
+            "minimum": 1,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "default": 1,
+      "x-cube-integer": {
+        "default": 1,
+        "format": "uint",
+        "minimum": 1,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "minimum_height": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "minimum_prominence": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "minimum": 0.0
+    },
+    "prominence_window": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "maximum": 4095,
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube audio profile peaks --input request.json
+```
+
+## audio.signal.phase_invert
+
+Invert normalized selected channels and optionally export explicitly quantized PCM.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+| Output | `pcm` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "planar": {
+        "channels": [
+          [
+            1.0,
+            -1.0
+          ],
+          [
+            0.0,
+            0.5
+          ]
+        ],
+        "sample_rate": 8000,
+        "start_frame": 20
+      }
+    }
+  },
+  "parameters": {
+    "export": {
+      "bits_per_sample": 8,
+      "clip": "saturate",
+      "quantization": "nearest_even"
+    }
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Invert",
+  "type": "object",
+  "properties": {
+    "export": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Export"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Clip": {
+      "type": "string",
+      "enum": [
+        "error",
+        "saturate"
+      ]
+    },
+    "Export": {
+      "type": "object",
+      "properties": {
+        "bits_per_sample": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "clip": {
+          "$ref": "#/$defs/Clip"
+        },
+        "quantization": {
+          "$ref": "#/$defs/Quantization"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bits_per_sample",
+        "quantization"
+      ]
+    },
+    "Quantization": {
+      "type": "string",
+      "enum": [
+        "nearest_even"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile phase-invert --input request.json
+```
+
+## audio.signal.resample
+
+Resample planar audio with a fixed bandlimited Blackman sinc and an exact rational frame count.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "channels": [
+        [
+          1.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.5
+        ]
+      ],
+      "sample_rate": 8000,
+      "start_frame": 20
+    }
+  },
+  "parameters": {
+    "target_rate": 8000
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "target_rate": {
+      "type": "integer",
+      "format": "uint32",
+      "maximum": 384000,
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "target_rate"
+  ]
+}
+```
+
+Example:
+
+```sh
+cube audio profile resample --input request.json
+```
+
+## audio.signal.rtty
+
+Frame explicit 500/11 baud RTTY and optionally decode complete units in ITU-T S.1 ITA2.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "half_symbols": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "parameters": {
+    "decode_ita2": true,
+    "polarity": "normal"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rtty",
+  "type": "object",
+  "properties": {
+    "decode_ita2": {
+      "type": "boolean",
+      "default": false
+    },
+    "initial_shift": {
+      "$ref": "#/$defs/Shift",
+      "default": "letters"
+    },
+    "mark_hz": {
+      "type": "number",
+      "format": "double",
+      "default": 2125.0
+    },
+    "polarity": {
+      "$ref": "#/$defs/Polarity"
+    },
+    "sample_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "start_frame": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "symbol_start": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "default": 0,
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "default": 0,
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "default": 0,
+      "x-cube-integer": {
+        "default": 0,
+        "format": "uint",
+        "minimum": 0,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "polarity"
+  ],
+  "$defs": {
+    "Polarity": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "reverse"
+      ]
+    },
+    "Shift": {
+      "type": "string",
+      "enum": [
+        "letters",
+        "figures",
+        "unknown"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile rtty --input request.json
+```
+
+## audio.signal.sstv
+
+Decode aligned Robot36, Martin M1 or Scottie S1 frames and line slices from PCM16LE with sync evidence.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `output` | `json` |
+| Output | `image` | `image.samples` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "header": {
+      "$ref": "#/$defs/Header"
+    },
+    "mode": {
+      "$ref": "#/$defs/Mode"
+    },
+    "sample_rate": {
+      "type": "integer",
+      "format": "uint32",
+      "maximum": 48000,
+      "minimum": 8000
+    },
+    "slice": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Slice"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "start_sample": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "default": 0,
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "default": 0,
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "default": 0,
+      "x-cube-integer": {
+        "default": 0,
+        "format": "uint",
+        "minimum": 0,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "mode",
+    "sample_rate"
+  ],
+  "$defs": {
+    "Header": {
+      "type": "string",
+      "enum": [
+        "vis",
+        "omitted"
+      ]
+    },
+    "Mode": {
+      "type": "string",
+      "enum": [
+        "robot36",
+        "martin_m1",
+        "scottie_s1"
+      ]
+    },
+    "Slice": {
+      "type": "object",
+      "properties": {
+        "first_line": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "line_count": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 256,
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "first_line",
+        "line_count"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile sstv --input request.json
+```
+
+## audio.signal.stft
+
+Compute complex short-time Fourier coefficients with explicit periodic window and tail handling.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "real": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "parameters": {
+    "fft_size": 8,
+    "hop_size": 8,
+    "sample_rate": 8,
+    "window": "rectangular"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stft",
+  "type": "object",
+  "properties": {
+    "fft_size": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "maximum": 16384,
+          "minimum": 8,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "format": "uint",
+            "maximum": 16384,
+            "minimum": 8,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "x-cube-integer": {
+        "format": "uint",
+        "maximum": 16384,
+        "minimum": 8,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "final_window": {
+      "$ref": "#/$defs/FinalWindow",
+      "default": "drop"
+    },
+    "hop_size": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint",
+          "maximum": 16384,
+          "minimum": 1,
+          "x-cube-maximum-decimal": "18446744073709551615",
+          "x-cube-minimum-decimal": "0"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(0|-?[1-9][0-9]*)$",
+          "x-cube-native-integer": {
+            "format": "uint",
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      ],
+      "x-cube-integer": {
+        "format": "uint",
+        "maximum": 16384,
+        "minimum": 1,
+        "type": "integer",
+        "x-cube-maximum-decimal": "18446744073709551615",
+        "x-cube-minimum-decimal": "0"
+      }
+    },
+    "sample_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "exclusiveMinimum": 0.0
+    },
+    "start_frame": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "window": {
+      "$ref": "#/$defs/Window",
+      "default": "hann"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "fft_size",
+    "hop_size"
+  ],
+  "$defs": {
+    "FinalWindow": {
+      "type": "string",
+      "enum": [
+        "drop",
+        "pad"
+      ]
+    },
+    "Window": {
+      "type": "string",
+      "enum": [
+        "rectangular",
+        "hann",
+        "hamming"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile stft --input request.json
+```
+
 ## audio.spectrogram
 
 Bounded channel/window/bin numeric spectra using shared FFT, absolute window-start axes, explicit drop/pad tails and peak full-scale amplitudes; <=65536 cells/4 Mi work.
@@ -47226,6 +49541,490 @@ Example:
 
 ```sh
 cube logic analysis exact-cover --text '{"columns":[],"rows":[],"max_solutions":1}'
+```
+
+## midi.guitar.fret
+
+Compute one fret's MIDI note from a caller-supplied ordered open-string tuning.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "fret": 3,
+      "string": 2,
+      "tuning": [
+        40,
+        45,
+        50,
+        55,
+        59,
+        64
+      ]
+    }
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Empty",
+  "type": "object",
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube audio profile midi-fret --input request.json
+```
+
+## midi.percussion.lookup
+
+Look up a General MIDI Level 1 channel-10 percussion key.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "channel": 10,
+      "note": 38
+    }
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Empty",
+  "type": "object",
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube audio profile midi-percussion --input request.json
+```
+
+## midi.pitch.histogram
+
+Count exact MIDI pitch classes or sum explicitly supplied note durations.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": [
+      {
+        "channel": 1,
+        "note": 60
+      },
+      {
+        "channel": 1,
+        "note": 72
+      },
+      {
+        "channel": 10,
+        "note": 40
+      }
+    ]
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HistogramOptions",
+  "type": "object",
+  "properties": {
+    "include_percussion": {
+      "type": "boolean",
+      "default": false
+    },
+    "weight": {
+      "$ref": "#/$defs/Weight",
+      "default": "count"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Weight": {
+      "type": "string",
+      "enum": [
+        "count",
+        "duration"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile midi-histogram --input request.json
+```
+
+## midi.pitch.map
+
+Map a note, frequency or signed interval in explicit twelve-tone equal temperament.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "kind": "note",
+      "note": 69
+    }
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reference",
+  "type": "object",
+  "properties": {
+    "reference_hz": {
+      "type": "number",
+      "format": "double",
+      "default": 440.0,
+      "exclusiveMinimum": 0.0
+    },
+    "reference_note": {
+      "type": "integer",
+      "format": "uint8",
+      "default": 69,
+      "maximum": 127,
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube audio profile midi-pitch --input request.json
+```
+
+## midi.smf.parse
+
+Validate a bounded Standard MIDI File and retain exact ordered event payloads, offsets and ticks.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "TVRoZAAAAAYAAAABAeBNVHJrAAAADACQPECDYDwAAP8vAA=="
+    }
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Empty",
+  "type": "object",
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube audio profile midi-parse --input request.json
+```
+
+## midi.time.convert
+
+Convert ordered MIDI ticks and exact rational microseconds with explicit tempo and rounding rules.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "queries": [
+        {
+          "kind": "tick",
+          "tick": 960
+        },
+        {
+          "kind": "time",
+          "microseconds": {
+            "denominator": "1",
+            "numerator": "1300000"
+          }
+        }
+      ],
+      "source": {
+        "division": {
+          "kind": "ppqn",
+          "ticks_per_quarter": 480
+        },
+        "tempos": [
+          {
+            "microseconds_per_quarter": 800000,
+            "tick": 480
+          }
+        ]
+      }
+    }
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "include_seconds": {
+      "type": "boolean",
+      "default": false
+    },
+    "rounding": {
+      "$ref": "#/$defs/Rounding"
+    },
+    "tempo_policy": {
+      "$ref": "#/$defs/TempoPolicy"
+    },
+    "track": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Rounding": {
+      "type": "string",
+      "enum": [
+        "floor",
+        "ceil",
+        "nearest_ties_even"
+      ]
+    },
+    "TempoPolicy": {
+      "type": "string",
+      "enum": [
+        "track_zero",
+        "merge"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube audio profile midi-time --input request.json
+```
+
+## midi.vlq.decode
+
+Decode one shortest-form Standard MIDI File variable-length quantity.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `output` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "g2D/"
+    }
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Empty",
+  "type": "object",
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube audio profile midi-vlq-decode --input request.json
+```
+
+## midi.vlq.encode
+
+Encode an exact unsigned 28-bit integer using shortest-form MIDI VLQ bytes.
+
+Category: `audio`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `json` |
+| Output | `output` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": 480
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Empty",
+  "type": "object",
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube audio profile midi-vlq-encode --input request.json
 ```
 
 ## number.add

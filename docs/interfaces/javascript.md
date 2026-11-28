@@ -113,6 +113,11 @@ copied before asynchronous work, including Node Buffer inputs. A failed load can
 be retried. Unexpected runtime traps require a fresh worker; they are not empty
 successes.
 
+The packaged `examples/signal-profiles.mts` computes a complex FFT and
+round-trips a MIDI variable-length quantity. Use `Uint8Array` for direct SMF
+and SSTV byte ports. The optional SSTV image contains dimensions, color model
+and Base64 RGB samples. [Signal and MIDI profiles](../reference/topics/audio-analysis.md).
+
 The packaged `examples/formal-analysis.mts` solves a CNF formula and verifies
 the returned RUP certificate through the same Wasm package. See
 [formal computation operations](../reference/topics/formal-analysis.md).
@@ -212,8 +217,10 @@ than the logical value ceiling. Plans may lower budgets. Direct invocations have
 one MiB aggregate logical input and output ceilings, a separate one-MiB image
 sample ceiling, the interpreter's existing eight-MiB memory ceiling and one
 million interpreter instructions. Their JSON transport is separately bounded to
-four MiB, depth 32 and 65536 nodes. Parameters/defaults and operation-specific
-conservative limits still apply. Wasm asset downloads are capped at 64 MiB. These are distinct
+four MiB, depth 32 and 65,536 nodes. The signal and MIDI profiles use a separate
+`cube.limits.signal` transport for large PCM recordings and SMF files. It
+allows up to 24 MiB per JSON document, including Base64 overhead, and 540,672
+nodes. Each profile also enforces its own input, work and result limits. Wasm asset downloads are capped at 64 MiB. These are distinct
 bounds, not an assertion of a process-wide memory ceiling.
 
 `CubeError` preserves typed Core codes and safe operation/parameter/step context.

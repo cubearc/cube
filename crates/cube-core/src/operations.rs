@@ -468,6 +468,8 @@ const MODULES: &[Module] = &[
     Module::plain(crate::media::envelope::OPERATIONS),
     Module::plain(crate::media::spectrum::OPERATIONS),
     Module::plain(crate::media::spectrogram::OPERATIONS),
+    Module::plain(crate::media::signal::profiles::OPERATIONS)
+        .with_contracts(crate::media::signal::profiles::ROWS),
     Module::plain(crate::media::bits::OPERATIONS),
     Module::plain(crate::media::reverse::OPERATIONS),
     Module::plain(crate::media::dtmf::OPERATIONS),

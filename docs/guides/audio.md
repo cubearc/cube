@@ -74,6 +74,37 @@ intervals can produce no text.
 For bit extraction, reversal, DTMF, FLAC metadata and supported formats, see
 [audio analysis](../reference/topics/audio-analysis.md).
 
+## Transform samples and inspect MIDI timing
+
+A signal profile reads a document with `inputs` and `parameters`. To see
+the complex Fourier coefficients of a four-sample impulse:
+
+```sh
+cube audio profile fft <<'JSON'
+{"inputs":{"input":{"real":[1,0,0,0]}},"parameters":{"direction":"forward","sample_rate":8}}
+JSON
+```
+
+Every coefficient is 1 + 0i. The frequency axis is 0, 2, −4, −2 Hz.
+
+A MIDI time query can use an explicit division and tempo map:
+
+```sh
+cube audio profile midi-time <<'JSON'
+{"inputs":{"input":{"source":{"division":{"kind":"ppqn","ticks_per_quarter":480},"tempos":[]},"queries":[{"kind":"tick","tick":960}]}},"parameters":{}}
+JSON
+```
+
+The default tempo gives exactly 1,000,000 µs at tick 960. For existing SMF
+files, put the file's Base64 bytes into `inputs.input` for `midi-parse`,
+or into `inputs.input.source.smf` for `midi-time`. Both use
+`{"base64":"…"}` as the byte representation.
+
+Use `--output result.json` to create a result file. For a byte port such
+as PCM export, use `--output-port pcm --output samples.pcm`. SSTV's
+`--output-port image --output frame.png` writes the decoded image as PNG.
+An absent output port leaves the destination untouched.
+
 <a id="cli"></a>
 <a id="inspect-audio-samples"></a>
 <a id="inspect-compressed-audio-metadata"></a>

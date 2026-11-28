@@ -1,6 +1,7 @@
 //! Thin ABI qualification over actual Core APIs; algorithms remain in Core.
 use cube_core::{
     errors::{ErrorCode, OperationError},
+    media::signal::profiles,
     operations::{contracts, execution},
     pipeline::{self, recipe::Recipe},
 };
@@ -11,6 +12,16 @@ const MAX_CODEC_INPUT: usize = 1024 * 1024;
 const DIRECT_DOCUMENT_BYTES: usize = 4 * 1024 * 1024;
 const DIRECT_DOCUMENT_DEPTH: u8 = 32;
 const DIRECT_DOCUMENT_NODES: usize = 65536;
+const SIGNAL_DOCUMENT_BYTES: usize = 24 * 1024 * 1024;
+const SIGNAL_DOCUMENT_NODES: usize = 2 * 262_144 + 16_384;
+const SIGNAL_BINARY_BYTES: usize = SIGNAL_DOCUMENT_BYTES / 4 * 3;
+
+#[wasm_bindgen]
+pub fn uses_signal_limits(operation: &str) -> bool {
+    profiles::OPERATIONS
+        .iter()
+        .any(|entry| entry.id == operation)
+}
 
 #[wasm_bindgen]
 pub fn runtime_limits_json() -> String {
@@ -22,6 +33,11 @@ pub fn runtime_limits_json() -> String {
             "imageSampleBytes": direct.image_sample_bytes, "interpreterMemoryBytes": direct.memory_bytes,
             "interpreterInstructions": direct.instructions,
             "documentBytes": DIRECT_DOCUMENT_BYTES, "documentDepth": DIRECT_DOCUMENT_DEPTH, "documentNodes": DIRECT_DOCUMENT_NODES,
+        },
+        "signal": {
+            "inputBytes": SIGNAL_BINARY_BYTES, "outputBytes": profiles::MAX_DOCUMENT,
+            "documentBytes": SIGNAL_DOCUMENT_BYTES, "documentDepth": DIRECT_DOCUMENT_DEPTH,
+            "documentNodes": SIGNAL_DOCUMENT_NODES,
         },
         "recipe": {
             "documentBytes": pipeline::json::MAX_DOCUMENT_BYTES, "documentDepth": pipeline::json::MAX_DEPTH,
@@ -102,11 +118,34 @@ pub fn executors_json() -> Result<String, String> {
 
 #[wasm_bindgen]
 pub fn execute_json(document: &str) -> Result<String, String> {
+    invoke_document(document, false)
+}
+
+/// A separately bounded transport for raw SMF and long PCM recordings.
+#[wasm_bindgen]
+pub fn execute_signal_json(document: &str) -> Result<String, String> {
+    invoke_document(document, true)
+}
+
+fn invoke_document(document: &str, signal: bool) -> Result<String, String> {
+    let (document_bytes, document_nodes, budget) = if signal {
+        (
+            SIGNAL_DOCUMENT_BYTES,
+            SIGNAL_DOCUMENT_NODES,
+            execution::Budget {
+                input_bytes: SIGNAL_DOCUMENT_BYTES,
+                output_bytes: profiles::MAX_DOCUMENT,
+                ..budget()
+            },
+        )
+    } else {
+        (DIRECT_DOCUMENT_BYTES, DIRECT_DOCUMENT_NODES, budget())
+    };
     let value = pipeline::json::parse_with_limits(
         document,
-        DIRECT_DOCUMENT_BYTES,
+        document_bytes,
         DIRECT_DOCUMENT_DEPTH,
-        DIRECT_DOCUMENT_NODES,
+        document_nodes,
     )
     .map_err(|value| value.diagnostic().to_string())?;
     let request: Invocation = serde_json::from_value(value).map_err(|_| {
@@ -115,7 +154,10 @@ pub fn execute_json(document: &str) -> Result<String, String> {
             "use an exact named operation invocation",
         ))
     })?;
-    let entry = execution::describe(&request.operation, budget()).map_err(execution_error)?;
+    if signal && !uses_signal_limits(&request.operation) {
+        return Err(execution_error(execution::Failure("unsupported_operation")));
+    }
+    let entry = execution::describe(&request.operation, budget).map_err(execution_error)?;
     if request.version != entry.contract.operation_version {
         return Err(serde_json::json!({
             "code": "incompatible_version",
@@ -124,7 +166,7 @@ pub fn execute_json(document: &str) -> Result<String, String> {
         })
         .to_string());
     }
-    let output = invoke(&request, entry.effects).map_err(|value| match value {
+    let output = invoke(&request, entry.effects, budget).map_err(|value| match value {
         execution::InvocationError::Code(value) => execution_error_at(value, Some(entry.operation)),
         execution::InvocationError::Operation(value) => error(value),
     })?;
@@ -151,6 +193,28 @@ pub fn encode_base64(input: &[u8]) -> Result<String, String> {
     Ok(cube_core::encoding::base64_encode(input))
 }
 
+#[wasm_bindgen]
+pub fn encode_signal_base64(input: &[u8]) -> Result<String, String> {
+    if input.len() > SIGNAL_BINARY_BYTES {
+        return Err(error(OperationError::new(
+            ErrorCode::ResourceLimit,
+            "signal bytes exceed the document budget",
+        )));
+    }
+    Ok(cube_core::encoding::base64_encode(input))
+}
+
+#[wasm_bindgen]
+pub fn decode_signal_base64(input: &str) -> Result<Vec<u8>, String> {
+    if input.len() > profiles::MAX_DOCUMENT / 3 * 4 {
+        return Err(error(OperationError::new(
+            ErrorCode::ResourceLimit,
+            "signal result exceeds the document budget",
+        )));
+    }
+    decode_canonical_base64(input)
+}
+
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 extern "C" {
@@ -160,6 +224,7 @@ extern "C" {
 fn invoke(
     request: &Invocation,
     _effects: execution::Effects,
+    budget: execution::Budget,
 ) -> Result<serde_json::Value, execution::InvocationError> {
     #[cfg(target_arch = "wasm32")]
     if _effects == execution::Effects::MonotonicClock {
@@ -179,7 +244,7 @@ fn invoke(
             request.version,
             &request.inputs,
             &request.parameters,
-            budget(),
+            budget,
             &mut elapsed,
         );
     }
@@ -188,13 +253,17 @@ fn invoke(
         request.version,
         &request.inputs,
         &request.parameters,
-        budget(),
+        budget,
     )
 }
 
 #[wasm_bindgen]
 pub fn decode_base64(input: &str) -> Result<Vec<u8>, String> {
     limit(input.len(), "encoding.base64.decode")?;
+    decode_canonical_base64(input)
+}
+
+fn decode_canonical_base64(input: &str) -> Result<Vec<u8>, String> {
     cube_core::encoding::base64_decode(input).map_err(|_| {
         error(
             OperationError::new(ErrorCode::InvalidInput, "input is not canonical Base64")

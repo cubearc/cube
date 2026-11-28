@@ -1,0 +1,1254 @@
+{
+  "audio.signal.fft": {
+    "inputs": {
+      "input": {
+        "real": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "parameters": {
+      "direction": "forward",
+      "sample_rate": 8
+    },
+    "outputs": {
+      "output": {
+        "values": [
+          {
+            "re": 1.0,
+            "im": 0.0
+          },
+          {
+            "re": 1.0,
+            "im": 0.0
+          },
+          {
+            "re": 1.0,
+            "im": 0.0
+          },
+          {
+            "re": 1.0,
+            "im": 0.0
+          }
+        ],
+        "frequencies_hz": [
+          0.0,
+          2.0,
+          -4.0,
+          -2.0
+        ],
+        "direction": "forward",
+        "normalization": "none"
+      }
+    }
+  },
+  "audio.signal.dft": {
+    "inputs": {
+      "input": {
+        "real": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "parameters": {
+      "direction": "forward",
+      "sample_rate": 8
+    },
+    "outputs": {
+      "output": {
+        "values": [
+          {
+            "re": 1.0,
+            "im": 0.0
+          },
+          {
+            "re": 1.0,
+            "im": 0.0
+          },
+          {
+            "re": 1.0,
+            "im": 0.0
+          },
+          {
+            "re": 1.0,
+            "im": 0.0
+          }
+        ],
+        "frequencies_hz": [
+          0.0,
+          2.0,
+          -4.0,
+          -2.0
+        ],
+        "direction": "forward",
+        "normalization": "none"
+      }
+    }
+  },
+  "audio.signal.stft": {
+    "inputs": {
+      "input": {
+        "real": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "parameters": {
+      "sample_rate": 8,
+      "fft_size": 8,
+      "hop_size": 8,
+      "window": "rectangular"
+    },
+    "outputs": {
+      "output": {
+        "sample_rate": 8.0,
+        "fft_size": 8,
+        "hop_size": 8,
+        "window": "rectangular",
+        "final_window": "drop",
+        "frame_starts": [
+          0
+        ],
+        "times_seconds": [
+          0.0
+        ],
+        "valid_frames": [
+          8
+        ],
+        "coefficients": [
+          [
+            {
+              "re": 1.0,
+              "im": 0.0
+            },
+            {
+              "re": 1.0,
+              "im": 0.0
+            },
+            {
+              "re": 1.0,
+              "im": 0.0
+            },
+            {
+              "re": 1.0,
+              "im": 0.0
+            },
+            {
+              "re": 1.0,
+              "im": 0.0
+            },
+            {
+              "re": 1.0,
+              "im": 0.0
+            },
+            {
+              "re": 1.0,
+              "im": 0.0
+            },
+            {
+              "re": 1.0,
+              "im": 0.0
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "audio.signal.hilbert": {
+    "inputs": {
+      "input": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "parameters": {
+      "envelope": true
+    },
+    "outputs": {
+      "output": {
+        "real": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "quadrature": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "envelope": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "audio.signal.dct": {
+    "inputs": {
+      "input": [
+        2
+      ]
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "values": [
+          2.0
+        ],
+        "direction": "dct2",
+        "rows": null,
+        "columns": null
+      }
+    }
+  },
+  "audio.signal.haar": {
+    "inputs": {
+      "input": {
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "parameters": {
+      "direction": "forward"
+    },
+    "outputs": {
+      "output": {
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "levels": 2,
+        "bands": [
+          {
+            "kind": "approximation",
+            "level": 2,
+            "start": 0,
+            "end": 1
+          },
+          {
+            "kind": "detail",
+            "level": 2,
+            "start": 1,
+            "end": 2
+          },
+          {
+            "kind": "detail",
+            "level": 1,
+            "start": 2,
+            "end": 4
+          }
+        ]
+      }
+    }
+  },
+  "audio.signal.goertzel": {
+    "inputs": {
+      "input": {
+        "real": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "parameters": {
+      "sample_rate": 8,
+      "frequencies_hz": [
+        0
+      ]
+    },
+    "outputs": {
+      "output": {
+        "sample_rate": 8.0,
+        "samples": 4,
+        "window": "rectangular",
+        "bins": [
+          {
+            "frequency_hz": 0.0,
+            "value": {
+              "re": 1.0,
+              "im": 0.0
+            },
+            "magnitude": 1.0,
+            "peak_amplitude": 0.25,
+            "amplitude_scale": 0.25
+          }
+        ]
+      }
+    }
+  },
+  "audio.signal.peaks": {
+    "inputs": {
+      "input": [
+        0,
+        2,
+        2,
+        0
+      ]
+    },
+    "parameters": {
+      "minimum_prominence": 1,
+      "prominence_window": 2
+    },
+    "outputs": {
+      "output": [
+        {
+          "index": 1,
+          "plateau_start": 1,
+          "plateau_end": 3,
+          "amplitude": 2.0,
+          "prominence": 2.0
+        }
+      ]
+    }
+  },
+  "audio.signal.mid_side": {
+    "inputs": {
+      "input": {
+        "planar": {
+          "sample_rate": 8000,
+          "start_frame": 20,
+          "channels": [
+            [
+              1.0,
+              -1.0
+            ],
+            [
+              0.0,
+              0.5
+            ]
+          ]
+        }
+      }
+    },
+    "parameters": {
+      "direction": "forward"
+    },
+    "outputs": {
+      "output": {
+        "audio": {
+          "sample_rate": 8000,
+          "start_frame": 20,
+          "channels": [
+            [
+              0.5,
+              -0.25
+            ],
+            [
+              0.5,
+              -0.75
+            ]
+          ]
+        },
+        "layout": "mid_side",
+        "clipped": null
+      }
+    }
+  },
+  "audio.signal.phase_invert": {
+    "inputs": {
+      "input": {
+        "planar": {
+          "sample_rate": 8000,
+          "start_frame": 20,
+          "channels": [
+            [
+              1.0,
+              -1.0
+            ],
+            [
+              0.0,
+              0.5
+            ]
+          ]
+        }
+      }
+    },
+    "parameters": {
+      "export": {
+        "bits_per_sample": 8,
+        "quantization": "nearest_even",
+        "clip": "saturate"
+      }
+    },
+    "outputs": {
+      "output": {
+        "audio": {
+          "sample_rate": 8000,
+          "start_frame": 20,
+          "channels": [
+            [
+              -1.0,
+              1.0
+            ],
+            [
+              -0.0,
+              -0.5
+            ]
+          ]
+        },
+        "layout": "same_order",
+        "clipped": 1
+      },
+      "pcm": {
+        "base64": "AID/QA=="
+      }
+    }
+  },
+  "audio.signal.resample": {
+    "inputs": {
+      "input": {
+        "sample_rate": 8000,
+        "start_frame": 20,
+        "channels": [
+          [
+            1.0,
+            -1.0
+          ],
+          [
+            0.0,
+            0.5
+          ]
+        ]
+      }
+    },
+    "parameters": {
+      "target_rate": 8000
+    },
+    "outputs": {
+      "output": {
+        "audio": {
+          "sample_rate": 8000,
+          "start_frame": 20,
+          "channels": [
+            [
+              1.0,
+              -1.0
+            ],
+            [
+              0.0,
+              0.5
+            ]
+          ]
+        },
+        "source_rate": 8000,
+        "input_frames": 2,
+        "output_frames": 2,
+        "start_remainder": 0,
+        "profile": "blackman16-zero-extension-v1"
+      }
+    }
+  },
+  "audio.signal.features": {
+    "inputs": {
+      "input": {
+        "real": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "parameters": {
+      "sample_rate": 8,
+      "fft_size": 4,
+      "hop_size": 4
+    },
+    "outputs": {
+      "output": {
+        "sample_rate": 8.0,
+        "frame_starts": [
+          0
+        ],
+        "times_seconds": [
+          0.0
+        ],
+        "valid_frames": [
+          4
+        ],
+        "features": [
+          {
+            "rms": 0.0,
+            "zero_crossing_rate": 0.0,
+            "spectral_centroid_hz": null,
+            "spectral_flux": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "audio.signal.mel": {
+    "inputs": {
+      "input": {
+        "real": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "parameters": {
+      "sample_rate": 8,
+      "fft_size": 8,
+      "hop_size": 8
+    },
+    "outputs": {
+      "output": {
+        "sample_rate": 8.0,
+        "frame_starts": [
+          0
+        ],
+        "times_seconds": [
+          0.0
+        ],
+        "valid_frames": [
+          8
+        ],
+        "profile": "htk-mel-power-v1",
+        "matrix": [
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ]
+        ]
+      }
+    }
+  },
+  "audio.signal.mfcc": {
+    "inputs": {
+      "input": {
+        "real": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "parameters": {
+      "sample_rate": 8,
+      "fft_size": 8,
+      "hop_size": 8
+    },
+    "outputs": {
+      "output": {
+        "sample_rate": 8.0,
+        "frame_starts": [],
+        "times_seconds": [],
+        "valid_frames": [],
+        "profile": "htk-mfcc-v1",
+        "matrix": [
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      }
+    }
+  },
+  "audio.signal.chroma": {
+    "inputs": {
+      "input": {
+        "real": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "parameters": {
+      "sample_rate": 8,
+      "fft_size": 8,
+      "hop_size": 8
+    },
+    "outputs": {
+      "output": {
+        "sample_rate": 8.0,
+        "frame_starts": [
+          0
+        ],
+        "times_seconds": [
+          0.0
+        ],
+        "valid_frames": [
+          8
+        ],
+        "profile": "stft12-equaltemper-v1",
+        "matrix": [
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ],
+          [
+            0.0
+          ]
+        ]
+      }
+    }
+  },
+  "midi.smf.parse": {
+    "inputs": {
+      "input": {
+        "base64": "TVRoZAAAAAYAAAABAeBNVHJrAAAADACQPECDYDwAAP8vAA=="
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "header": {
+          "format": 0,
+          "track_count": 1,
+          "division": {
+            "kind": "ppqn",
+            "ticks_per_quarter": 480
+          },
+          "extra": {
+            "base64": ""
+          }
+        },
+        "tracks": [
+          {
+            "index": 0,
+            "offset": 22,
+            "length": 12,
+            "events": [
+              {
+                "offset": 22,
+                "delta": 0,
+                "tick": 0,
+                "message": {
+                  "kind": "channel",
+                  "status": 144,
+                  "running_status": false,
+                  "data": [
+                    60,
+                    64
+                  ]
+                }
+              },
+              {
+                "offset": 26,
+                "delta": 480,
+                "tick": 480,
+                "message": {
+                  "kind": "channel",
+                  "status": 144,
+                  "running_status": true,
+                  "data": [
+                    60,
+                    0
+                  ]
+                }
+              },
+              {
+                "offset": 30,
+                "delta": 0,
+                "tick": 480,
+                "message": {
+                  "kind": "meta",
+                  "meta_type": 47,
+                  "payload": {
+                    "base64": ""
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "midi.vlq.decode": {
+    "inputs": {
+      "input": {
+        "base64": "g2D/"
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "value": 480,
+        "consumed": 2
+      }
+    }
+  },
+  "midi.vlq.encode": {
+    "inputs": {
+      "input": 480
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "base64": "g2A="
+      }
+    }
+  },
+  "midi.pitch.map": {
+    "inputs": {
+      "input": {
+        "kind": "note",
+        "note": 69
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "kind": "note",
+        "note": 69,
+        "frequency_hz": 440.0,
+        "pitch_class": 9,
+        "octave": 4
+      }
+    }
+  },
+  "midi.pitch.histogram": {
+    "inputs": {
+      "input": [
+        {
+          "note": 60,
+          "channel": 1
+        },
+        {
+          "note": 72,
+          "channel": 1
+        },
+        {
+          "note": 40,
+          "channel": 10
+        }
+      ]
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "pitch_classes": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "weight": "count",
+        "included_events": 2
+      }
+    }
+  },
+  "midi.percussion.lookup": {
+    "inputs": {
+      "input": {
+        "channel": 10,
+        "note": 38
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "channel": 10,
+        "note": 38,
+        "instrument": "Acoustic Snare"
+      }
+    }
+  },
+  "midi.guitar.fret": {
+    "inputs": {
+      "input": {
+        "string": 2,
+        "fret": 3,
+        "tuning": [
+          40,
+          45,
+          50,
+          55,
+          59,
+          64
+        ]
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "string": 2,
+        "fret": 3,
+        "open_note": 45,
+        "note": 48
+      }
+    }
+  },
+  "midi.time.convert": {
+    "inputs": {
+      "input": {
+        "source": {
+          "division": {
+            "kind": "ppqn",
+            "ticks_per_quarter": 480
+          },
+          "tempos": [
+            {
+              "tick": 480,
+              "microseconds_per_quarter": 800000
+            }
+          ]
+        },
+        "queries": [
+          {
+            "kind": "tick",
+            "tick": 960
+          },
+          {
+            "kind": "time",
+            "microseconds": {
+              "numerator": "1300000",
+              "denominator": "1"
+            }
+          }
+        ]
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "division": {
+          "kind": "ppqn",
+          "ticks_per_quarter": 480
+        },
+        "track": null,
+        "answers": [
+          {
+            "kind": "tick",
+            "tick": 960,
+            "microseconds": {
+              "numerator": "1300000",
+              "denominator": "1"
+            },
+            "seconds": null
+          },
+          {
+            "kind": "time",
+            "tick": 960
+          }
+        ]
+      }
+    }
+  },
+  "audio.signal.bell202": {
+    "inputs": {
+      "input": {
+        "real": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "parameters": {
+      "sample_rate": 9600
+    },
+    "outputs": {
+      "output": {
+        "profile": "bell202-aligned-v1",
+        "sample_rate": 9600,
+        "unit_rate_numerator": 1200,
+        "unit_rate_denominator": 1,
+        "symbols": [
+          {
+            "index": 0,
+            "start_sample": 0,
+            "end_sample": 8,
+            "bit": null,
+            "mark_power": 0.0,
+            "space_power": 0.0,
+            "confidence": 0.0
+          }
+        ],
+        "frames": [],
+        "text": null
+      }
+    }
+  },
+  "audio.signal.rtty": {
+    "inputs": {
+      "input": {
+        "half_symbols": [
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "parameters": {
+      "polarity": "normal",
+      "decode_ita2": true
+    },
+    "outputs": {
+      "output": {
+        "profile": "rtty-ita2-500-11-v1",
+        "sample_rate": null,
+        "unit_rate_numerator": 1000,
+        "unit_rate_denominator": 11,
+        "symbols": [
+          {
+            "index": 0,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": false,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 1,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": false,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 2,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": true,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 3,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": true,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 4,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": true,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 5,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": true,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 6,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": false,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 7,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": false,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 8,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": false,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 9,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": false,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 10,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": false,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 11,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": false,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 12,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": true,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 13,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": true,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          },
+          {
+            "index": 14,
+            "start_sample": null,
+            "end_sample": null,
+            "bit": true,
+            "mark_power": null,
+            "space_power": null,
+            "confidence": null
+          }
+        ],
+        "frames": [
+          {
+            "start_unit": 0,
+            "end_unit": 15,
+            "status": "decoded",
+            "value": 3
+          }
+        ],
+        "text": {
+          "text": "A",
+          "final_shift": "letters",
+          "units": [
+            {
+              "code": 3,
+              "kind": "text",
+              "character": "A",
+              "shift": "letters"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "audio.signal.sstv": {
+    "inputs": {
+      "input": {
+        "base64": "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"
+      }
+    },
+    "parameters": {
+      "mode": "martin_m1",
+      "sample_rate": 8000,
+      "header": "omitted",
+      "slice": {
+        "first_line": 0,
+        "line_count": 1
+      }
+    },
+    "outputs": {
+      "output": {
+        "mode": "martin_m1",
+        "status": "decoded",
+        "sample_rate": 8000,
+        "first_line": 0,
+        "requested_lines": 1,
+        "start_sample": 0,
+        "end_sample": 3571,
+        "vis": null,
+        "lines": [
+          {
+            "index": 0,
+            "start_sample": 0,
+            "sync": true,
+            "uncertain_components": 0
+          }
+        ]
+      },
+      "image": {
+        "width": 320,
+        "height": 1,
+        "color_model": "rgb",
+        "samples": {
+          "base64": "wECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECAwECA"
+        },
+        "palette": [],
+        "transparency": {
+          "base64": ""
+        }
+      }
+    }
+  }
+}

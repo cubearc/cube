@@ -46,24 +46,31 @@ function execute(request) {
       Object.keys(request).some(key => !['operation', 'version', 'inputs', 'parameters'].includes(key))) {
     throw new CubeError('invalid_input', 'Use exact named inputs and parameters.', { operation });
   }
-  const bounds = runtimeLimits().direct;
+  const signal = wasm.uses_signal_limits(operation);
+  const bounds = signal ? runtimeLimits().signal : runtimeLimits().direct;
+  const encode = signal ? wasm.encode_signal_base64 : wasm.encode_base64;
+  const decode = signal ? wasm.decode_signal_base64 : wasm.decode_base64;
+  const invoke = signal ? wasm.execute_signal_json : wasm.execute_json;
   const contract = operationContract(operation);
   const wireInputs = Object.fromEntries(Object.entries(inputs).map(([name, value]) => {
     const representation = executor.inputs[name];
     if (value instanceof Uint8Array && value.byteLength > bounds.inputBytes) throw new CubeError('resource_limit', 'Named input exceeds the direct byte budget.', { operation });
     if (representation === 'bytes') {
       if (!(value instanceof Uint8Array)) throw new CubeError('invalid_input', 'Expected Uint8Array for the named byte input.', { operation });
-      return [name, { base64: coreCall(() => wasm.encode_base64(value)) }];
+      return [name, { base64: coreCall(() => encode(value)) }];
     }
     if (representation === 'byte_array' && value instanceof Uint8Array) return [name, Array.from(value)];
     if (representation === 'text') requireText(value);
     return [name, canonicalIntegers(value, contract.inputs.find(p => p.name === name)?.schema, bounds)];
   }));
   const invocation = stringifyExact({ operation, version, inputs: wireInputs, parameters: canonicalIntegers(parameters, contract.parameters, bounds, 'invalid_parameter') },
-    bytes => coreCall(() => wasm.encode_base64(bytes)), { maxBytes: bounds.documentBytes, maxDepth: bounds.documentDepth, maxNodes: bounds.documentNodes });
-  const output = coreCall(() => JSON.parse(wasm.execute_json(invocation)));
+    bytes => coreCall(() => encode(bytes)), {
+      maxBytes: bounds.documentBytes, maxDepth: bounds.documentDepth,
+      maxNodes: bounds.documentNodes, maxBinaryBytes: bounds.inputBytes,
+    });
+  const output = coreCall(() => JSON.parse(invoke(invocation)));
   return Object.fromEntries(Object.entries(output).map(([name, value]) => [name,
-    executor.outputs[name] === 'bytes' ? coreCall(() => wasm.decode_base64(value.base64))
+    executor.outputs[name] === 'bytes' ? coreCall(() => decode(value.base64))
       : executor.outputs[name] === 'byte_array' ? Uint8Array.from(value) : value,
   ]));
 }

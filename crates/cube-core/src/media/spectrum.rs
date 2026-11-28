@@ -4,8 +4,8 @@ use crate::{
     errors::{ErrorCode, OperationError},
     operations::{Descriptor, Parameter, ParameterType, ParameterValue},
 };
-use rustfft::{Fft, FftPlanner, num_complex::Complex};
-use serde::Serialize;
+use rustfft::{Fft, FftDirection, FftPlanner, num_complex::Complex};
+use serde::{Deserialize, Serialize};
 use std::{f64::consts::TAU, sync::Arc};
 pub const MAX_FFT: usize = 16384;
 pub const MAX_CELLS: usize = 65536;
@@ -16,7 +16,7 @@ pub(super) fn invalid(op: &'static str, message: &str) -> OperationError {
 pub(super) fn limit(op: &'static str, message: &str) -> OperationError {
     OperationError::new(ErrorCode::ResourceLimit, message).operation(op)
 }
-#[derive(Clone, Copy, Debug, Default, Serialize, schemars::JsonSchema)]
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Window {
     Rectangular,
@@ -25,6 +25,13 @@ pub enum Window {
     Hamming,
 }
 impl Window {
+    pub(super) fn weight(self, index: usize, size: usize) -> f64 {
+        match self {
+            Self::Rectangular => 1.0,
+            Self::Hann => 0.5 - 0.5 * (TAU * index as f64 / size as f64).cos(),
+            Self::Hamming => 0.54 - 0.46 * (TAU * index as f64 / size as f64).cos(),
+        }
+    }
     pub fn parse(name: &str) -> Result<Self, OperationError> {
         match name {
             "rectangular" => Ok(Self::Rectangular),
@@ -95,48 +102,59 @@ pub(super) fn channel(samples: &Samples, index: usize) -> Vec<f64> {
         .map(|v| f64::from(v) / scale)
         .collect()
 }
+pub(super) struct Plan {
+    fft: Arc<dyn Fft<f64>>,
+    scratch: Vec<Complex<f64>>,
+}
+
+impl Plan {
+    pub(super) fn new(
+        size: usize,
+        direction: FftDirection,
+        scratch_limit: usize,
+        operation: &'static str,
+    ) -> Result<Self, OperationError> {
+        let fft = FftPlanner::<f64>::new().plan_fft(size, direction);
+        let scratch_len = fft.get_inplace_scratch_len();
+        if scratch_len > scratch_limit {
+            return Err(limit(operation, "FFT scratch exceeds the transform budget"));
+        }
+        Ok(Self {
+            fft,
+            scratch: vec![Complex::new(0.0, 0.0); scratch_len],
+        })
+    }
+
+    pub(super) fn process(&mut self, buffer: &mut [Complex<f64>]) {
+        self.fft.process_with_scratch(buffer, &mut self.scratch);
+    }
+}
+
 /// Shared bounded FFT plan/window/buffers; spectrograms reuse one plan per call.
 pub(super) struct Transform {
-    fft: Arc<dyn Fft<f64>>,
+    plan: Plan,
     weights: Vec<f64>,
     sum: f64,
     buffer: Vec<Complex<f64>>,
-    scratch: Vec<Complex<f64>>,
 }
 impl Transform {
     pub fn new(options: Options) -> Result<Self, OperationError> {
         validate_size(options.fft_size, "audio.spectrum")?;
         let n = options.fft_size;
-        let weights: Vec<f64> = (0..n)
-            .map(|i| match options.window {
-                Window::Rectangular => 1.0,
-                Window::Hann => 0.5 - 0.5 * (TAU * i as f64 / n as f64).cos(),
-                Window::Hamming => 0.54 - 0.46 * (TAU * i as f64 / n as f64).cos(),
-            })
-            .collect();
+        let weights: Vec<f64> = (0..n).map(|i| options.window.weight(i, n)).collect();
         let sum = weights.iter().sum();
-        let fft = FftPlanner::<f64>::new().plan_fft_forward(n);
-        let scratch_len = fft.get_inplace_scratch_len();
-        if scratch_len > 2 * n {
-            return Err(limit(
-                "audio.spectrum",
-                "FFT scratch exceeds twice the FFT size",
-            ));
-        }
         Ok(Self {
-            fft,
+            plan: Plan::new(n, FftDirection::Forward, 2 * n, "audio.spectrum")?,
             weights,
             sum,
             buffer: vec![Complex::new(0.0, 0.0); n],
-            scratch: vec![Complex::new(0.0, 0.0); scratch_len],
         })
     }
     pub fn amplitudes(&mut self, values: &[f64]) -> Vec<f64> {
         for (i, value) in self.buffer.iter_mut().enumerate() {
             *value = Complex::new(values.get(i).copied().unwrap_or(0.0) * self.weights[i], 0.0);
         }
-        self.fft
-            .process_with_scratch(&mut self.buffer, &mut self.scratch);
+        self.plan.process(&mut self.buffer);
         let last = self.buffer.len() / 2;
         self.buffer[..=last]
             .iter()

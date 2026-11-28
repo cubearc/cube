@@ -1,4 +1,6 @@
 //! CLI adapters for local PCM WAVE operations; algorithms stay in Rust core.
+mod profiles;
+
 use clap::{Args, Subcommand};
 use cube_core::media::wave;
 use std::{error::Error, io::Write, path::PathBuf};
@@ -68,6 +70,8 @@ pub(crate) enum MorseCommand {
 }
 #[derive(Subcommand)]
 pub(crate) enum AudioCommand {
+    /// Execute an explicit signal profile with named JSON inputs and parameters
+    Profile(profiles::Args),
     /// Inspect bounded native FLAC metadata; no compressed audio decoding
     Metadata {
         path: PathBuf,
@@ -176,6 +180,7 @@ pub(crate) enum AudioCommand {
 }
 pub(crate) fn run(command: AudioCommand, output: &mut impl Write) -> Result<(), Box<dyn Error>> {
     match command {
+        AudioCommand::Profile(args) => profiles::run(args, output)?,
         AudioCommand::Metadata { path, json } => {
             let result = cube_core::media::metadata::inspect_file(&path)?;
             if json {

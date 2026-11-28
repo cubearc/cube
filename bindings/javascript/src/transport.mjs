@@ -12,7 +12,7 @@ export function integerDecimal(value) {
   return value.toString();
 }
 
-export function stringifyExact(input, encodeBytes, { maxBytes = 256 * 1024, maxDepth = 16, maxNodes = 4096 } = {}) {
+export function stringifyExact(input, encodeBytes, { maxBytes = 256 * 1024, maxDepth = 16, maxNodes = 4096, maxBinaryBytes = 1024 * 1024 } = {}) {
   let nodes = 0;
   let used = 0;
   const limit = () => new CubeError('resource_limit', 'JSON document exceeds its transport byte budget.');
@@ -27,7 +27,7 @@ export function stringifyExact(input, encodeBytes, { maxBytes = 256 * 1024, maxD
     return consume(JSON.stringify(requireText(value)));
   };
   const encoded = value => {
-    if (value.byteLength > Math.min(maxBytes - used, 1024 * 1024)) throw limit();
+    if (value.byteLength > Math.min(maxBytes - used, maxBinaryBytes)) throw limit();
     return encodeBytes(value);
   };
   const visit = (value, depth) => {

@@ -649,6 +649,41 @@ def execute_image_profile(
     inputs: dict[str, Any],
     parameters: dict[str, Any],
 ) -> dict[str, Image | bytes | dict[str, Any] | list[list[int]]]: ...
+
+SignalProfileId = Literal[
+    "audio.signal.fft",
+    "audio.signal.dft",
+    "audio.signal.stft",
+    "audio.signal.hilbert",
+    "audio.signal.dct",
+    "audio.signal.haar",
+    "audio.signal.goertzel",
+    "audio.signal.peaks",
+    "audio.signal.mid_side",
+    "audio.signal.phase_invert",
+    "audio.signal.resample",
+    "audio.signal.features",
+    "audio.signal.mel",
+    "audio.signal.mfcc",
+    "audio.signal.chroma",
+    "midi.smf.parse",
+    "midi.vlq.decode",
+    "midi.vlq.encode",
+    "midi.pitch.map",
+    "midi.pitch.histogram",
+    "midi.percussion.lookup",
+    "midi.guitar.fret",
+    "midi.time.convert",
+    "audio.signal.bell202",
+    "audio.signal.rtty",
+    "audio.signal.sstv",
+]
+
+def execute_signal_profile(
+    operation: SignalProfileId,
+    inputs: dict[str, Any],
+    parameters: dict[str, Any],
+) -> dict[str, Any]: ...
 def image_pairs(
     images: list[Image],
     operation: str,

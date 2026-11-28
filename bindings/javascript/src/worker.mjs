@@ -1,4 +1,5 @@
 import { createCube, CubeError } from './browser.mjs';
+import { metadata } from './runtime-metadata.mjs';
 
 let cube;
 const methods = new Set(['execute', 'catalogJson', 'recipeJson', 'validateRecipe', 'runRecipe']);
@@ -8,7 +9,10 @@ self.onmessage = async ({ data }) => {
     if (method === 'initialize') {
       if (cube) throw new CubeError('initialization_conflict', 'This worker is already initialized.');
       cube = await createCube(wasmUrl ? { wasm: new URL(wasmUrl) } : {});
-      self.postMessage({ id, value: { build: cube.build, limits: cube.limits, executors: cube.executors, pipelineAdapters: cube.pipelineAdapters } });
+      self.postMessage({ id, value: {
+        build: cube.build, limits: cube.limits, executors: cube.executors,
+        pipelineAdapters: cube.pipelineAdapters, signalOperations: metadata.signalOperations,
+      } });
       return;
     }
     if (!cube || !methods.has(method) || !Array.isArray(args)) throw new CubeError('invalid_parameter', 'Invalid SDK worker invocation.');

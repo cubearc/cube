@@ -249,8 +249,11 @@ Worker and Wasm asset URLs are configurable explicit URLs. Each client permits
 one pending invocation; it copies caller inputs/context and never transfers or
 detaches original buffers. Older generations and unmatched reply IDs are ignored.
 Invocation and initialization deadlines default to 30 seconds and may be lowered
-or raised through 120 seconds. Requests also have a conservative two-MiB copy
-budget, 8192-node and depth-20 ceilings before cloning.
+or raised through 120 seconds. Standard requests have a conservative two-MiB
+copy budget, 8,192 nodes and depth 20 before cloning. Signal and MIDI operations
+use their direct document limits to copy the request. Their caller context uses
+the standard copy budget. Pass long PCM recordings and complete SMF files with
+`Uint8Array` at binary ports.
 
 An already-aborted signal reports `not_started`. Aborting after dispatch
 terminates the dedicated worker and reports `worker_terminated`; a deadline

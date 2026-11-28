@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { recording } from './support/sstv.mjs';
 
 const require = createRequire(import.meta.url);
 const catalog = JSON.parse(await readFile(new URL('../../../contracts/v1/catalog.json', import.meta.url), 'utf8'));
@@ -18,6 +19,11 @@ test('browser SDK verifies static assets and dedicated workers terminate and res
     const path = new URL(request.url, 'http://localhost').pathname;
     if (path === '/docs/playground/') {
       response.writeHead(200, { 'Content-Type': 'text/html' }).end('<!doctype html><meta charset="utf-8"><title>SDK integration</title>');
+      return;
+    }
+    if (path === '/docs/playground/martin.pcm') {
+      response.writeHead(200, { 'Content-Type': 'application/octet-stream' })
+        .end(recording('martin_m1', 44, 31, 48000));
       return;
     }
     if (path === '/docs/sdk-example/examples/static/') {
@@ -64,8 +70,17 @@ test('browser SDK verifies static assets and dedicated workers terminate and res
     controller.abort();
     const stopped = await slow;
     const decoded = await worker.execute({ operation: 'encoding.base64.decode', version: 1, inputs: { input: encoded.value.output } });
+    const recording = new Uint8Array(await (await fetch('./martin.pcm')).arrayBuffer());
+    const sstv = { operation: 'audio.signal.sstv', version: 1, inputs: { input: recording },
+      parameters: { mode: 'martin_m1', sample_rate: 48000, start_sample: 31 } };
+    const {value: frame} = await worker.execute(sstv);
+    const largeContext = await worker.execute(sstv, {context: 'x'.repeat(1024 * 1024)})
+      .then(() => 'unexpected-success', error => error.code);
+    const largeOtherOperation = await worker.execute({
+      operation: 'encoding.base64.encode', version: 1, inputs: { input: recording },
+    }).then(() => 'unexpected-success', error => error.code);
     worker.terminate();
-    return { missing, direct: Array.from(direct.output), encoded, stopped, busy,
+    return { frame, largeContext, largeOtherOperation, missing, direct: Array.from(direct.output), encoded, stopped, busy,
       decoded: Array.from(decoded.value.output), firstGeneration: encoded.generation, nextGeneration: decoded.generation,
       original: Array.from(original), adapterIds: worker.pipelineAdapters.map(row => row.operation).sort(), sourceDirty: worker.build.sourceDirty };
   });
@@ -79,6 +94,16 @@ test('browser SDK verifies static assets and dedicated workers terminate and res
   assert.deepEqual(result.decoded, [0, 255, 128, 1]);
   assert.deepEqual(result.original, [1, 1, 1, 1]);
   assert.deepEqual(result.adapterIds, expectedAdapters);
+  assert.equal(result.frame.output.status, 'decoded');
+  assert.equal(result.frame.output.vis, 44);
+  assert.equal(result.frame.image.width, 320);
+  assert.equal(result.frame.image.height, 256);
+  const pixels = Buffer.from(result.frame.image.samples.base64, 'base64');
+  const half = 320 * 128 * 3;
+  assert.deepEqual(pixels.subarray(0, half), Buffer.alloc(half, Buffer.from([192, 64, 128])));
+  assert.deepEqual(pixels.subarray(half), Buffer.alloc(half, Buffer.from([96, 224, 24])));
+  assert.equal(result.largeContext, 'resource_limit');
+  assert.equal(result.largeOtherOperation, 'resource_limit');
   await page.goto(`${origin}/docs/sdk-example/examples/static/`);
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Run again to retry.'));
   await page.locator('#run').click();

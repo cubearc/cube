@@ -3,16 +3,18 @@ import { build } from './build-info.mjs';
 import { immutable, integerDecimal } from './transport.mjs';
 export { CubeError } from './errors.mjs';
 
+const standardCopy = { bytes: 2 * 1024 * 1024, nodes: 8192, depth: 20 };
+
 function timeout(value) {
   if (!Number.isInteger(value) || value < 1 || value > 120000) throw new CubeError('invalid_parameter', 'Worker deadline must be 1..120000 milliseconds.');
   return value;
 }
 
-function snapshotBudget(input) {
+function snapshotBudget(input, limits = standardCopy) {
   let bytes = 0;
   let nodes = 0;
   const visit = (value, depth) => {
-    if (++nodes > 8192 || depth > 20) throw new CubeError('resource_limit', 'Worker request exceeds nesting or node bounds.');
+    if (++nodes > limits.nodes || depth > limits.depth) throw new CubeError('resource_limit', 'Worker request exceeds nesting or node bounds.');
     if (typeof value === 'string') bytes += value.length * 3;
     else if (typeof value === 'bigint') bytes += integerDecimal(value).length;
     else if (value instanceof Uint8Array) bytes += value.byteLength;
@@ -20,7 +22,7 @@ function snapshotBudget(input) {
       if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) throw new CubeError('invalid_input', 'Use plain JSON values and explicit Uint8Array data.');
       for (const [key, item] of Object.entries(value)) { bytes += key.length * 3; visit(item, depth + 1); }
     }
-    if (bytes > 2 * 1024 * 1024) throw new CubeError('resource_limit', 'Worker request exceeds its two-MiB conservative copy budget.');
+    if (bytes > limits.bytes) throw new CubeError('resource_limit', 'Worker request exceeds its conservative copy budget.');
   };
   visit(input, 0);
 }
@@ -50,6 +52,7 @@ export async function createWorkerCube({
   let adapters;
   let executors;
   let limits;
+  let signalOperations;
 
   function stop(code = 'worker_terminated') {
     generation++;
@@ -100,6 +103,7 @@ export async function createWorkerCube({
         adapters = immutable(value.pipelineAdapters);
         executors = immutable(value.executors);
         limits = immutable(value.limits);
+        signalOperations = new Set(value.signalOperations);
       })
       .catch(error => { stop(); throw error; })
       .finally(() => clearTimeout(deadline));
@@ -111,7 +115,14 @@ export async function createWorkerCube({
     timeout(timeoutMs);
     if (signal && (typeof signal.addEventListener !== 'function' || typeof signal.removeEventListener !== 'function')) throw new CubeError('invalid_parameter', 'Use an AbortSignal for worker termination.');
     if (signal?.aborted) throw new CubeError('not_started', 'The invocation was aborted before dispatch.');
-    snapshotBudget({ args, context });
+    if (method === 'execute' && signalOperations.has(args[0]?.operation)) {
+      // Keep caller context under the standard ceiling even for large signals.
+      snapshotBudget(context);
+      const { documentBytes, documentNodes, documentDepth } = limits.signal;
+      snapshotBudget(args, { bytes: documentBytes, nodes: documentNodes + 1, depth: documentDepth + 1 });
+    } else {
+      snapshotBudget({ args, context });
+    }
     let snapshot;
     try { snapshot = ownedCopy({ args, context }); }
     catch { throw new CubeError('invalid_input', 'Use copyable invocation values and context.'); }

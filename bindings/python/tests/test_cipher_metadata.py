@@ -37,7 +37,7 @@ def test_optional_profiles_preserve_legacy_descriptors_and_real_availability():
         for alias in profile["aliases"]:
             with pytest.raises(ValueError, match="unknown operation ID"):
                 cube.describe_operation(alias["name"], include_metadata=True)
-    assert annotated == 455
+    assert annotated == 465
     assert "metadata" not in cube.describe_operation(
         "file.info.inspect", include_metadata=True
     )
@@ -90,7 +90,7 @@ def test_discovery_output_bounds_are_native_exact_and_query_errors_are_typed():
                 )
             assert error.value.code == "resource_limit"
             assert error.value.parameter == "max_output_bytes"
-    for limit in (0, 1048577, -1, True, 1.5, "100", 2**128):
+    for limit in (0, 2 * 1024 * 1024 + 1, -1, True, 1.5, "100", 2**128):
         with pytest.raises((ValueError, TypeError, OverflowError)):
             cube.operations(include_metadata=True, max_output_bytes=limit)
     for function, parameter in [

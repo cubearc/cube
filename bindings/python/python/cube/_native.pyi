@@ -795,7 +795,7 @@ def operations(
     """Sorted descriptors; opt in to metadata: DiscoveryMetadata where annotated.
 
     Legacy fields remain unchanged. pipeline is {"version": int} or None.
-    Encoded output <=1 MiB, or <=4 MiB with include_contracts=True.
+    Encoded output <=2 MiB, or <=4 MiB with include_contracts=True.
     Contract schemas use lossless wide-integer decimal strings.
     """
     ...

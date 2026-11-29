@@ -3,7 +3,7 @@ use super::*;
 use crate::errors::{ErrorCode, OperationError};
 use std::io::{self, Write};
 /// Hard ceiling for one discovery response, including CLI envelopes/whitespace.
-pub const MAX_DISCOVERY_BYTES: usize = 1024 * 1024;
+pub const MAX_DISCOVERY_BYTES: usize = 2 * 1024 * 1024;
 /// Query text is a category/ID, not data or a secret-valued operation parameter.
 pub const MAX_DISCOVERY_QUERY_BYTES: usize = 256;
 /// List and describe the existing catalog. Unknown queries retain typed context.
@@ -47,7 +47,7 @@ fn limit(op: &'static str, name: &'static str, message: &str) -> OperationError 
         .operation(op)
         .parameter(name)
 }
-/// Serialize one bounded catalog view. Limits may only lower 1 MiB. Bound checks
+/// Serialize one bounded catalog view. Limits may only lower 2 MiB. Bound checks
 /// occur before appending each chunk, never after allocating a huge JSON string.
 /// Scratch is <=2*max_output_bytes + 64 KiB for current catalog views; CPython
 /// object overhead is outside this Core encoding budget. Output errors return no
@@ -64,7 +64,7 @@ pub fn discovery_document(
     if max_output_bytes > MAX_DISCOVERY_BYTES {
         return Err(OperationError::new(
             ErrorCode::InvalidParameter,
-            "discovery limit exceeds 1 MiB",
+            "discovery limit exceeds 2 MiB",
         )
         .operation(op)
         .parameter("max_output_bytes"));

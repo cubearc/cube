@@ -100,7 +100,7 @@ input ceiling while its direct Rust/Python calls are caller-sized; older byte
 codecs and SHA-256 also retain caller-sized direct inputs. These facts do not
 change algorithm behavior or introduce new execution limits.
 
-Discovery itself has a 1 MiB maximum encoded document size and 256-byte UTF-8
+Discovery itself has a 2 MiB maximum encoded document size and 256-byte UTF-8
 query ceiling. Lower the document limit with `--max-output-bytes` or the native
 Python keyword `max_output_bytes`; a larger ceiling is rejected. The limit counts
 the entire UTF-8 document, including CLI envelopes, indentation and the final

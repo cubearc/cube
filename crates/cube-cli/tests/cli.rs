@@ -664,7 +664,7 @@ fn optional_profile_discovery_preserves_json_and_enforces_complete_output_limits
             .iter()
             .filter(|d| d.get("metadata").is_some())
             .count(),
-        455
+        465
     );
     let args = [
         "ops",
@@ -693,6 +693,7 @@ fn optional_profile_discovery_preserves_json_and_enforces_complete_output_limits
     assert!(failure.stdout.is_empty());
     let error: serde_json::Value = serde_json::from_slice(&failure.stderr).unwrap();
     assert!(error.to_string().contains("resource_limit"));
+    let above_maximum = (o::MAX_DISCOVERY_BYTES + 1).to_string();
     for args in [
         vec!["ops", "list", "--metadata"],
         vec![
@@ -700,7 +701,7 @@ fn optional_profile_discovery_preserves_json_and_enforces_complete_output_limits
             "describe",
             "hash.sha256",
             "--max-output-bytes",
-            "1048577",
+            &above_maximum,
         ],
         vec![
             "ops",

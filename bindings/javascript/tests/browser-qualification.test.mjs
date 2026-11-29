@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import { qualificationReport } from '../scripts/qualification-library.mjs';
 import { build } from '../dist/build-info.mjs';
 
@@ -58,16 +58,16 @@ globalThis.qualification = (async () => {
 })();
 </script>`;
 
-// This is the aggregate catalog audit, not an individual operation deadline.
-// Firefox CI completed 300 known answers before the former four-minute cap.
-// Keep SDK initialization and each worker invocation at their existing 30 seconds.
-test('actual browser initializes a packaged SDK worker under a non-root path and runs every Core binding', {timeout:600000}, async (t) => {
-  const destination = process.env.CUBE_QUALIFICATION_REPORT;
+const destination = process.env.CUBE_QUALIFICATION_REPORT;
+const requests = [];
+const external = [];
+let server, browser, page, actual;
+
+before(async () => {
   if (destination) await rm(destination, { force: true });
   const wasmBytes = await readFile(files.get('/docs/playground/wasm/cube_wasm_bg.wasm')[1]);
   assert.equal(createHash('sha256').update(wasmBytes).digest('hex'), build.wasmSha256);
-  const requests = [];
-  const server = createServer(async (request, response) => {
+  server = createServer(async (request, response) => {
     const path = new URL(request.url, 'http://localhost').pathname;
     requests.push(path);
     if (path === '/docs/playground/') {
@@ -85,18 +85,30 @@ test('actual browser initializes a packaged SDK worker under a non-root path and
     server.once('listening', resolve);
     server.once('error', reject);
   });
-  t.after(() => new Promise((resolve) => server.close(resolve)));
-  const browser = await browserType.launch({
+  browser = await browserType.launch({
     headless: true,
     ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}),
   });
-  t.after(() => browser.close());
-  const page = await browser.newPage();
-  const external = [];
+  page = await browser.newPage();
   const origin = `http://127.0.0.1:${server.address().port}`;
   page.on('request', (request) => { if (!request.url().startsWith(origin)) external.push(request.url()); });
   await page.goto(`${origin}/docs/playground/`);
-  const actual = await page.evaluate(() => globalThis.qualification);
+  actual = await page.evaluate(() => globalThis.qualification);
+}, {timeout:60000});
+
+after(async () => {
+  try {
+    await browser?.close();
+  } finally {
+    if (server?.listening) {
+      server.closeAllConnections();
+      await new Promise(resolve => server.close(resolve));
+    }
+  }
+  assert.deepEqual(external, []);
+});
+
+test('actual browser uses packaged assets and initializes a worker under a non-root path', () => {
   assert.equal(actual.encoded, 'AP+AAQ==');
   assert.deepEqual(actual.bytes, [0, 255, 128, 1]);
   assert.deepEqual(actual.original, [0, 255, 128, 1]);
@@ -105,7 +117,11 @@ test('actual browser initializes a packaged SDK worker under a non-root path and
   assert.ok(!actual.failure.message.includes('not-valid'));
   assert.deepEqual(actual.result.output, { type: 'text', data: 'Café' });
   assert.deepEqual(actual.result.intermediates['0'], { type: 'bytes', base64: 'Q2Fmw6k=' });
-  const fixtures = JSON.parse(await readFile(files.get('/docs/playground/fixtures.json')[1], 'utf8'));
+  assert.equal(actual.exactCatalog, true);
+  assert.ok(requests.includes('/docs/playground/wasm/cube_wasm_bg.wasm'));
+});
+
+test('packaged browser worker preserves every published alphabet vector and alias', {timeout:600000}, async () => {
   const alphabetVectors=JSON.parse(await readFile(new URL('../../../crates/cube-core/src/symbols/alphabet/vectors.json',import.meta.url),'utf8'));
   for(const row of alphabetVectors) {
     const results=await page.evaluate(async row=> {
@@ -124,6 +140,12 @@ test('actual browser initializes a packaged SDK worker under a non-root path and
     },row);
     assert.deepEqual(result,{tokens:[row.token],readings:[{token_index:0,alternatives:row.alternatives}]});
   }
+});
+
+// This audit measures the full catalog independently from the additional
+// alphabet corpus. The public worker still bounds individual invocations.
+test('packaged browser worker runs every Core binding', {timeout:600000}, async (t) => {
+  const fixtures = JSON.parse(await readFile(files.get('/docs/playground/fixtures.json')[1], 'utf8'));
   let completedDirect = 0;
   const report = await qualificationReport({
     snapshot: actual.snapshot,
@@ -153,9 +175,6 @@ test('actual browser initializes a packaged SDK worker under a non-root path and
       }, definition),
     },
   });
-  assert.equal(actual.exactCatalog, true);
-  assert.ok(requests.includes('/docs/playground/wasm/cube_wasm_bg.wasm'));
-  assert.deepEqual(external, []);
   if (destination) await writeFile(destination, `${JSON.stringify(report, null, 2)}\n`);
   t.diagnostic(`Browser: ${browser.version()}; ${actual.operationIds.length} canonical contracts verified; ${report.coverage.pipeline} pipeline adapters and ${report.coverage.direct} direct executors executed`);
 });

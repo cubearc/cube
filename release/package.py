@@ -89,6 +89,7 @@ def make_archive(target, version, binary, output):
             with tarfile.open(archive, "w:gz") as handle:
                 for file in files:
                     info = handle.gettarinfo(file, file.name)
+                    info.mode = 0o755 if file.name == "cube" else 0o644
                     info.uid = info.gid = 0
                     info.uname = info.gname = "root"
                     with file.open("rb") as data:

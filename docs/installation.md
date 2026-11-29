@@ -10,7 +10,7 @@ and Rust interfaces are installed separately.
 | macOS 26 | Apple Silicon and Intel | Homebrew or `.tar.gz` |
 | Ubuntu 24.04 | x86-64 | Homebrew, `.tar.gz`, `.deb` or APT |
 | Ubuntu 22.04 and Debian 12 or 13 | x86-64 | `.tar.gz`, `.deb` or APT |
-| Windows Server 2025 | x86-64 | Portable ZIP or MSI |
+| Windows (validated on Server 2025) | x86-64 | Portable ZIP or MSI |
 
 The Linux binary uses glibc and libgcc. The packages contain the executable,
 the Apache-2.0 license and third-party notices. Each versioned set has a
@@ -38,7 +38,7 @@ Set the target to `x86_64-unknown-linux-gnu` on Linux,
 `aarch64-apple-darwin` on Apple Silicon or `x86_64-apple-darwin` on Intel macOS.
 
 ```sh
-version=0.18.0
+version=0.18.1
 target=x86_64-unknown-linux-gnu
 asset="cube-$version-$target.tar.gz"
 base="https://github.com/cubearc/cube/releases/download/v$version"
@@ -73,7 +73,7 @@ unknown publisher. The release SHA-256 verifies the download against the asset
 manifest. It does not establish Authenticode trust.
 
 ```powershell
-$Version = '0.18.0'
+$Version = '0.18.1'
 $Asset = "cube-$Version-x86_64-pc-windows-msvc.msi"
 $Base = "https://github.com/cubearc/cube/releases/download/v$Version"
 Invoke-WebRequest "$Base/$Asset" -OutFile $Asset

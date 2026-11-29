@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cli-distribution
+  group: ${{ github.ref_type == 'tag' && 'cli-release' || 'cli-package-check' }}
   cancel-in-progress: false
 
 jobs:

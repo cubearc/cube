@@ -184,11 +184,29 @@ jobs:
           printf 'tag=%s\nversion=%s\nprevious=%s\n' "$RELEASE_TAG" "$version" "$previous" >> "$GITHUB_OUTPUT"
 
 
+  schedule-channels:
+    name: Queue distribution channels on main
+    needs: publish
+    if: ${{ !cancelled() && github.ref_type == 'tag' && needs.publish.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.publish.outputs.tag }}
+    steps:
+      - name: Dispatch the public channel lifecycle
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/dispatches" \
+            -f ref=main -f "inputs[release]=$RELEASE_TAG" -F return_run_details=true \
+            --jq '"Public channel workflow: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY"
+
   homebrew:
     name: Update the Homebrew tap from public release assets
     runs-on: ubuntu-24.04
     needs: publish
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.publish.result == 'success' }}
     env:
       RELEASE_TAG: ${{ needs.publish.outputs.tag }}
     steps:
@@ -212,7 +230,7 @@ jobs:
     name: Sign the APT index for publicly released .deb files
     runs-on: ubuntu-24.04
     needs: publish
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.publish.result == 'success' }}
     env:
       RELEASE_TAG: ${{ needs.publish.outputs.tag }}
       PREVIOUS_TAG: ${{ needs.publish.outputs.previous }}

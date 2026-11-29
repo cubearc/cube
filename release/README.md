@@ -20,8 +20,10 @@ bump or SDK package publication.
    native integration** manually on main when a packaging-only commit falls
    outside its automatic path filter. CI includes Rustfmt, strict Clippy,
    locked workspace tests, native Python and the unchanged 80% Core line gate.
-4. Verify the public release, Homebrew tap and the signed APT repository
-   through the release workflow's install, upgrade and removal jobs.
+4. Follow the public channel run linked from the tag workflow. The tag queues
+   the lifecycle jobs on main. This lets APT use the protected Pages
+   environment while Homebrew and APT consume the same verified release.
+   The channel run tests installation, upgrades and removal.
 
 The archives are named `cube-<version>-<target>.tar.gz` for Linux amd64 and
 both macOS targets and `cube-<version>-x86_64-pc-windows-msvc.zip` for

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Cube CLI" Manufacturer="CubeArc" Version="$(Version)"
+           UpgradeCode="D0312DAB-F150-437D-BC35-D60282E93649"
+           Scope="perMachine" InstallerVersion="500">
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer Cube CLI is installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Cube">
+        <Component Id="Executable" Guid="F4CA390D-E1C3-4BEB-A10C-A5F7A0B9C87D" Bitness="always64">
+          <File Id="CubeExe" Source="$(Payload)/cube.exe" KeyPath="yes" />
+          <Environment Id="CubePath" Name="PATH" Value="[INSTALLFOLDER]"
+                       Action="set" Part="last" System="yes" />
+        </Component>
+        <Component Id="License" Guid="985650F1-D6A2-4D28-9DF7-276047A8FC83">
+          <File Source="$(Payload)/LICENSE" KeyPath="yes" />
+        </Component>
+        <Component Id="Notices" Guid="D3D41DDA-2636-4AA1-B5B6-996FC2AD20D8">
+          <File Source="$(Payload)/THIRD_PARTY_NOTICES" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Cube" Title="Cube CLI">
+      <ComponentRef Id="Executable" />
+      <ComponentRef Id="License" />
+      <ComponentRef Id="Notices" />
+    </Feature>
+  </Package>
+</Wix>

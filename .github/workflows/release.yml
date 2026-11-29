@@ -1,0 +1,283 @@
+name: Cube CLI distribution
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cli-distribution
+  cancel-in-progress: false
+
+jobs:
+  packages:
+    name: Package and test ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, target: x86_64-unknown-linux-gnu}
+          - {os: macos-26, target: aarch64-apple-darwin}
+          - {os: macos-26-intel, target: x86_64-apple-darwin}
+          - {os: windows-2025, target: x86_64-pc-windows-msvc}
+    runs-on: ${{ matrix.os }}
+    env:
+      TARGET: ${{ matrix.target }}
+      MACOSX_DEPLOYMENT_TARGET: '26.0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Test release metadata and asset conventions
+        shell: bash
+        run: |
+          python -m unittest discover -s release
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            python release/package.py version --tag "$GITHUB_REF_NAME"
+          fi
+      - name: Build on the Ubuntu 22.04 compatibility baseline
+        if: runner.os == 'Linux'
+        run: docker run --rm --platform linux/amd64 -v "$PWD:/src" -w /src ubuntu:22.04 bash release/build-linux.sh
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        if: runner.os != 'Linux'
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.os != 'Linux'
+        with:
+          key: cli-distribution
+      - name: Build and inspect the native macOS archive
+        if: runner.os == 'macOS'
+        run: |
+          cargo build --locked --release --package cube-cli --bin cube --target "$TARGET"
+          binary="target/$TARGET/release/cube"
+          file "$binary"
+          otool -l "$binary" | grep -A5 LC_BUILD_VERSION
+          python release/package.py archive "$TARGET" "$binary" dist
+          bash release/archive-flow.sh dist "$(python release/package.py version)" "$TARGET" '' ''
+      - name: Build and exercise the Windows ZIP and MSI
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          cargo build --locked --release --package cube-cli --bin cube --target $env:TARGET
+          if ($LASTEXITCODE) { throw 'Cargo build failed' }
+          $version = python release/package.py version
+          $binary = "target/$env:TARGET/release/cube.exe"
+          python release/package.py archive $env:TARGET $binary dist
+          python release/package.py windows-payload $binary "$env:RUNNER_TEMP/cube-payload"
+          dotnet tool install --tool-path "$env:RUNNER_TEMP/wix" --version 5.0.2 wix
+          if ($LASTEXITCODE) { throw 'WiX installation failed' }
+          & "$env:RUNNER_TEMP/wix/wix.exe" build -arch x64 -d "Version=$version" -d "Payload=$env:RUNNER_TEMP/cube-payload" -out "dist/cube-$version-$env:TARGET.msi" release/cube.wxs
+          if ($LASTEXITCODE) { throw 'WiX MSI build failed' }
+          ./release/windows.ps1 -Version $version -Assets dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cube-cli-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.msi
+            dist/*.deb
+          if-no-files-found: error
+
+  publish:
+    runs-on: ubuntu-24.04
+    if: github.ref_type == 'tag' && github.repository == 'cubearc/cube'
+    needs: packages
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      previous: ${{ steps.release.outputs.previous }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Require the existing quality gates on the tagged main commit
+        run: |
+          commit=$(git rev-parse HEAD)
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$commit" refs/remotes/origin/main
+          for workflow in ci.yml javascript.yml documentation.yml; do
+            passed=
+            for attempt in {1..80}; do
+              passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" \
+                --branch main --commit "$commit" --event push --status success --limit 1 \
+                --json databaseId --jq '.[0].databaseId // empty')
+              if [[ -n "$passed" ]]; then break; fi
+              sleep 30
+            done
+            test -n "$passed"
+            printf 'Qualified %s at %s by Actions run %s\n' "$workflow" "$commit" "$passed"
+          done
+      - name: Publish the complete versioned release
+        id: release
+        run: |
+          version=$(python release/package.py version --tag "$GITHUB_REF_NAME")
+          previous=$(python release/release.py previous "$GITHUB_REF_NAME")
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'cube-cli-*' --dir staging
+          mkdir dist
+          find staging -type f -exec cp -t dist -- {} +
+          python release/release.py publish "$GITHUB_REF_NAME" dist
+          printf 'version=%s\nprevious=%s\n' "$version" "$previous" >> "$GITHUB_OUTPUT"
+
+  homebrew:
+    name: Update the Homebrew tap from public release assets
+    runs-on: ubuntu-24.04
+    needs: publish
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Download and verify released checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python release/release.py download "$GITHUB_REF_NAME" released
+      - name: Fast-forward the tap formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CUBE_TAP_DEPLOY_KEY: ${{ secrets.CUBE_TAP_DEPLOY_KEY }}
+        run: bash release/update-tap.sh "$GITHUB_REF_NAME" released
+
+  apt:
+    name: Sign the APT index for publicly released .deb files
+    runs-on: ubuntu-24.04
+    needs: publish
+    env:
+      PREVIOUS_TAG: ${{ needs.publish.outputs.previous }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Verify current and previous release checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python release/release.py verify-latest "$GITHUB_REF_NAME"
+          python release/release.py download "$GITHUB_REF_NAME" released
+          if [[ -n "$PREVIOUS_TAG" ]]; then
+            python release/release.py download "$PREVIOUS_TAG" previous
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends apt-utils
+      - name: Generate and verify signed APT metadata
+        env:
+          CUBE_APT_SIGNING_KEY: ${{ secrets.CUBE_APT_SIGNING_KEY }}
+        run: |
+          packages=(released/*.deb)
+          if [[ -n "$PREVIOUS_TAG" ]]; then packages+=(previous/*.deb); fi
+          bash release/apt/build.sh site "${packages[@]}"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  apt-deploy:
+    name: Publish the Cube APT repository
+    needs: apt
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment
+
+  apt-verify:
+    name: Test published APT on ${{ matrix.image }}
+    needs: [publish, apt-deploy]
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:22.04', 'ubuntu:24.04', 'debian:12', 'debian:13']
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
+      PREVIOUS_TAG: ${{ needs.publish.outputs.previous }}
+      IMAGE: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install, upgrade and remove through Signed-By
+        run: |
+          base=https://cubearc.github.io/cube/apt
+          for attempt in {1..30}; do
+            if curl -fsS "$base/dists/stable/main/binary-amd64/Packages" | grep -Fx "Version: $VERSION"; then
+              break
+            fi
+            sleep 10
+          done
+          docker run --rm --platform linux/amd64 -v "$PWD:/src:ro" -w /src "$IMAGE" \
+            bash release/apt/test.sh "$base" "$VERSION" "${PREVIOUS_TAG#v}"
+
+  public-verify:
+    name: Test published packages on ${{ matrix.os }}
+    needs: [publish, homebrew]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, target: x86_64-unknown-linux-gnu}
+          - {os: macos-26, target: aarch64-apple-darwin}
+          - {os: macos-26-intel, target: x86_64-apple-darwin}
+          - {os: windows-2025, target: x86_64-pc-windows-msvc}
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
+      PREVIOUS_TAG: ${{ needs.publish.outputs.previous }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Download and verify the published assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python release/release.py download "$GITHUB_REF_NAME" released
+          if [[ -n "$PREVIOUS_TAG" ]]; then
+            python release/release.py download "$PREVIOUS_TAG" previous
+          fi
+      - name: Verify archive and Homebrew lifecycle
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          bash release/archive-flow.sh released "$VERSION" "$TARGET" previous "${PREVIOUS_TAG#v}"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          bash release/homebrew-test.sh "$VERSION" "${PREVIOUS_TAG#v}"
+      - name: Verify the portable ZIP and MSI lifecycle
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./release/windows.ps1 -Version $env:VERSION -Assets released -PreviousVersion ($env:PREVIOUS_TAG -replace '^v','') -PreviousAssets previous

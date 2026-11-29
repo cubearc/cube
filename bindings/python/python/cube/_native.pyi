@@ -684,6 +684,7 @@ def execute_signal_profile(
     inputs: dict[str, Any],
     parameters: dict[str, Any],
 ) -> dict[str, Any]: ...
+
 LegacyProfileId = Literal[
     "binary.instruction.decode",
     "encoding.code_page.decode",

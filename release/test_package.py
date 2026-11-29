@@ -62,7 +62,7 @@ class DistributionTests(unittest.TestCase):
         script = Path(__file__).with_name("windows.ps1").resolve()
         parser = (
             "[System.Management.Automation.Language.Parser]::ParseFile("
-            "$env:CUBE_LIFECYCLE_TEST, [ref]$null, [ref]$parseErrors) | Out-Null; "
+            "$env:CUBE_LIFECYCLE_TEST, [ref]$tokens, [ref]$parseErrors) | Out-Null; "
             "if ($parseErrors) { $parseErrors | Out-String | Write-Error; exit 1 }"
         )
         subprocess.run(
@@ -71,7 +71,7 @@ class DistributionTests(unittest.TestCase):
                 "-NoProfile",
                 "-NonInteractive",
                 "-Command",
-                "$parseErrors = $null; " + parser,
+                "$tokens = $null; $parseErrors = $null; " + parser,
             ],
             env={**os.environ, "CUBE_LIFECYCLE_TEST": str(script)},
             check=True,

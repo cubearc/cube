@@ -144,7 +144,7 @@ jobs:
             passed=
             for attempt in {1..120}; do
               passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" \
-                --branch main --commit "$commit" --event push --status success --limit 1 \
+                --branch main --commit "$commit" --status success --limit 1 \
                 --json databaseId --jq '.[0].databaseId // empty')
               if [[ -n "$passed" ]]; then break; fi
               sleep 30

@@ -16,7 +16,9 @@ bump or SDK package publication.
 3. Tag that main revision `v<major>.<minor>.<patch>`. The tag runs the release
    workflow. It reuses a successful package run for that exact main revision
    when available. The release requires the same revision to pass CI, JavaScript
-   SDK qualification, Play integration and documentation links. CI includes Rustfmt, strict Clippy,
+   SDK qualification, Play integration and documentation links. Run **Cube Play
+   native integration** manually on main when a packaging-only commit falls
+   outside its automatic path filter. CI includes Rustfmt, strict Clippy,
    locked workspace tests, native Python and the unchanged 80% Core line gate.
 4. Verify the public release, Homebrew tap and the signed APT repository
    through the release workflow's install, upgrade and removal jobs.

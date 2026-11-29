@@ -70,7 +70,7 @@ export interface BuildIdentity {
 }
 export interface Cube {
   readonly build: BuildIdentity;
-  readonly limits: { readonly linearMemoryBytes: number; readonly direct: Readonly<Record<string, number>>; readonly signal: Readonly<Record<string, number>>; readonly legacy: Readonly<Record<string, number>>; readonly protocol: Readonly<Record<string, number>>; readonly recipe: Readonly<Record<string, number>> };
+  readonly limits: { readonly linearMemoryBytes: number; readonly direct: Readonly<Record<string, number>>; readonly signal: Readonly<Record<string, number>>; readonly legacy: Readonly<Record<string, number>>; readonly protocol: Readonly<Record<string, number>>; readonly game: Readonly<Record<string, number>>; readonly recipe: Readonly<Record<string, number>> };
   readonly pipelineAdapters: readonly { readonly operation: PipelineOperationId; readonly version: number; readonly input_type: Kind; readonly output_type: Kind; readonly parameters: readonly { readonly name: string; readonly description: string; readonly required: boolean; readonly default: JsonValue; readonly constraints: { readonly type: string; readonly [key: string]: JsonValue } }[] }[];
   readonly executors: readonly { readonly operation: string; readonly version: number; readonly effects: 'pure' | 'monotonic_clock'; readonly inputs: Readonly<Record<string, string>>; readonly outputs: Readonly<Record<string, string>>; readonly parameters: JsonValue }[];
   execute(request: { readonly operation: 'encoding.base64.encode'; readonly version: 1; readonly inputs: { readonly input: Uint8Array }; readonly parameters?: Record<string, never> }): { output: string };

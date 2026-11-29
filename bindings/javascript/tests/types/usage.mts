@@ -486,3 +486,12 @@ cube.execute({ operation: 'web.uri.parse', version: 1, inputs: { input: 'https:/
 
 // @ts-expect-error SMS parsing requires an explicit SMSC prefix policy.
 cube.execute({ operation: 'binary.sms.decode', version: 1, inputs: { input: Uint8Array.of(0) } });
+
+const gameCount: number | string = cube.execute({
+  operation: 'game.nonogram.line', version: 1,
+  inputs: {line: {cells: ['unknown', 'filled'], clues: [1]}},
+}).report.solution_count;
+void gameCount;
+
+// @ts-expect-error Legal replay requires an explicit move sequence.
+cube.execute({operation: 'game.chess.apply', version: 1, inputs: {fen: '7k/8/8/8/8/8/8/K7 w - - 0 1'}});

@@ -7,6 +7,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+cozy-chess = { version = "=0.3.4", default-features = false }
 chrono = { version = "=0.4.45", default-features = false, features = ["std"] }
 fluent-uri = "=0.4.1"
 idna = "=1.1.0"

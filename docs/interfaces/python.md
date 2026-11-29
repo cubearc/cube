@@ -378,3 +378,9 @@ Use `execute_protocol_profile(operation, inputs, parameters)` with Python
 `bytes` for top-level byte ports and ordinary containers for records. See the
 [offline protocols reference](../reference/topics/offline-protocols.md) for
 examples, batch encodings and exact Unix counts.
+
+## Game profiles
+
+Use `execute_game_profile(operation, inputs, parameters)` with named Python
+containers. Reported nonogram counts use built-in integers at every supported
+precision. [Game formats and combinatorial operations](../reference/topics/game-formats.md)

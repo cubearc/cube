@@ -3,6 +3,7 @@ use super::{discrete_transport::typed_value, file_error, image::PyImage, structu
 use cube_core::{
     encoding,
     errors::{ErrorCode, OperationError},
+    games::profiles as games,
     legacy::profiles as legacy,
     media::signal::profiles as signal,
     operations::Descriptor,
@@ -91,10 +92,22 @@ pub fn execute_protocol_profile(
     execute_profile(py, operation, inputs, parameters, Catalog::Protocol)
 }
 
+/// Execute an offline game profile with named Python values.
+#[pyfunction]
+pub fn execute_game_profile(
+    py: Python<'_>,
+    operation: &str,
+    inputs: &Bound<'_, PyDict>,
+    parameters: &Bound<'_, PyDict>,
+) -> PyResult<Py<PyAny>> {
+    execute_profile(py, operation, inputs, parameters, Catalog::Game)
+}
+
 enum Catalog {
     Signal,
     Legacy,
     Protocol,
+    Game,
 }
 
 impl Catalog {
@@ -103,6 +116,7 @@ impl Catalog {
             Self::Signal => (signal::OPERATIONS, signal::MAX_DOCUMENT),
             Self::Legacy => (legacy::OPERATIONS, legacy::MAX_DOCUMENT),
             Self::Protocol => (protocol::OPERATIONS, protocol::MAX_DOCUMENT),
+            Self::Game => (games::OPERATIONS, games::MAX_DOCUMENT),
         }
     }
 }
@@ -149,7 +163,9 @@ fn execute_profile(
         let value = if port.semantic_type == "bytes" {
             let encoded_bound = match catalog {
                 Catalog::Signal => budget.input_bytes,
-                Catalog::Legacy | Catalog::Protocol => budget.input_bytes.div_ceil(3) * 4,
+                Catalog::Legacy | Catalog::Protocol | Catalog::Game => {
+                    budget.input_bytes.div_ceil(3) * 4
+                }
             };
             logical_bytes(&value, encoded_bound, id)?
         } else if !matches!(catalog, Catalog::Signal) && port.semantic_type == "text" {
@@ -166,9 +182,13 @@ fn execute_profile(
             match catalog {
                 Catalog::Signal => record_input(&value, budget.input_bytes, id)?,
                 Catalog::Legacy => typed_value(&value, budget.input_bytes, id)?,
-                Catalog::Protocol => cube_core::operations::contracts::canonical_value(
-                    typed_value(&value, budget.input_bytes, id)?,
-                ),
+                Catalog::Protocol | Catalog::Game => {
+                    cube_core::operations::contracts::canonical_value(typed_value(
+                        &value,
+                        budget.input_bytes,
+                        id,
+                    )?)
+                }
             }
         };
         named.insert(key, value);
@@ -199,7 +219,21 @@ fn execute_profile(
                 let inner = execution::decode_image_samples(value).map_err(file_error)?;
                 result.set_item(&port.name, Py::new(py, PyImage { inner })?)?;
             }
-            _ => result.set_item(&port.name, structured(py, value)?)?,
+            _ => {
+                let converted = structured(py, value)?;
+                if id == "game.nonogram.line"
+                    && let Some(count) = value["solution_count"].as_str()
+                {
+                    let exact = count
+                        .parse::<u128>()
+                        .expect("validated exact solution count");
+                    converted
+                        .bind(py)
+                        .cast::<PyDict>()?
+                        .set_item("solution_count", exact)?;
+                }
+                result.set_item(&port.name, converted)?;
+            }
         }
     }
     Ok(result.into_any().unbind())

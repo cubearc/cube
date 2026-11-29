@@ -20,6 +20,7 @@ mod bounded_formats;
 
 mod files;
 mod formal;
+mod games;
 mod image_advanced;
 mod image_analysis;
 pub(super) mod images;
@@ -80,6 +81,7 @@ const MODULES: &[(Supports, Invoke)] = &[
     (representation::supports, representation::execute),
     (legacy::supports, legacy::execute),
     (protocol::supports, protocol::execute),
+    (games::supports, games::execute),
     (linear::supports, linear::execute),
     (numbers::supports, numbers::execute),
     (reasoning::supports, reasoning::execute),
@@ -301,6 +303,7 @@ pub(super) fn validate(
     let budget = crate::media::signal::profiles::bound_budget(operation, budget);
     let budget = crate::legacy::profiles::bound_budget(operation, budget);
     let budget = crate::protocol::profiles::bound_budget(operation, budget);
+    let budget = crate::games::profiles::bound_budget(operation, budget);
     prepare(operation, version, inputs, parameters, budget).map(|_| ())
 }
 pub(super) fn output_size(operation: &str, output: &Value) -> Result<usize, OperationError> {
@@ -319,6 +322,7 @@ pub(super) fn execute(
     let budget = crate::media::signal::profiles::bound_budget(operation, budget);
     let budget = crate::legacy::profiles::bound_budget(operation, budget);
     let budget = crate::protocol::profiles::bound_budget(operation, budget);
+    let budget = crate::games::profiles::bound_budget(operation, budget);
     let (contract, inputs, effective) = prepare(operation, version, inputs, parameters, budget)?;
     let executor = resolve(operation).ok_or_else(|| {
         OperationError::new(

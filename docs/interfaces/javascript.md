@@ -308,3 +308,9 @@ The packaged `examples/protocol-profiles.mts` uses native `Uint8Array` ports
 and exact signed Unix timestamps with the same `execute` call used by other
 version 1 operations. The browser and worker use the same offline contracts.
 See [offline protocols](../reference/topics/offline-protocols.md).
+
+## Game profiles
+
+The packaged `examples/game-profiles.mts` applies a UCI move and inspects
+legal replies. Game profiles use the version 1 named `execute` API in Node,
+browsers and workers. [Game formats and combinatorial operations](../reference/topics/game-formats.md)

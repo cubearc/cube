@@ -43345,6 +43345,758 @@ Example:
 cube file zip sample.bin --offset 128 --json
 ```
 
+## game.cards.shuffle
+
+Apply an exact permutation or shuffle a deck with explicit words or state.
+
+Category: `games`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `deck` | `json` |
+| Input | `method` | `json` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "deck": {
+      "cards": [
+        "A",
+        "B",
+        "C"
+      ],
+      "profile": "ids"
+    },
+    "method": {
+      "max_draws": 3,
+      "profile": "fisher_yates",
+      "words": {
+        "profile": "supplied",
+        "values": [
+          4294967295,
+          1,
+          0
+        ]
+      }
+    }
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "max_work": {
+      "description": "Optional tighter work ceiling in the profile's documented work units.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube game profile shuffle-cards --input request.json
+```
+
+## game.chess.apply
+
+Apply explicit legal UCI moves and report the final standard position.
+
+Category: `games`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `fen` | `text` |
+| Input | `moves` | `json` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "fen": "7k/8/8/8/8/8/8/K7 w - - 0 1",
+    "moves": [
+      "a1a2"
+    ]
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "max_work": {
+      "description": "Optional tighter work ceiling in the profile's documented work units.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube game profile chess-apply --input request.json
+```
+
+## game.chess.fen.format
+
+Format an expanded standard chess position as canonical FEN.
+
+Category: `games`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `position` | `json` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "position": {
+      "active_color": "white",
+      "castling": "-",
+      "en_passant": null,
+      "fullmove_number": 1,
+      "halfmove_clock": 0,
+      "ranks": [
+        ".......k",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "K......."
+      ]
+    }
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "max_work": {
+      "description": "Optional tighter work ceiling in the profile's documented work units.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube game profile fen-format --input request.json
+```
+
+## game.chess.fen.parse
+
+Parse six-field FEN and report local validity.
+
+Category: `games`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `text` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": "7k/8/8/8/8/8/8/K7 w - - 000 01"
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "max_work": {
+      "description": "Optional tighter work ceiling in the profile's documented work units.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube game profile fen-parse --input request.json
+```
+
+## game.chess.moves
+
+List sorted legal UCI moves and check, checkmate or stalemate.
+
+Category: `games`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `fen` | `text` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "fen": "7k/8/8/8/8/8/8/K7 w - - 0 1"
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "max_work": {
+      "description": "Optional tighter work ceiling in the profile's documented work units.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube game profile chess-moves --input request.json
+```
+
+## game.chess.pgn.format
+
+Serialize the bounded PGN subset with explicit ordered tags and variations.
+
+Category: `games`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `record` | `json` |
+| Output | `output` | `text` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Private fixture values are omitted here; capture and retention require explicit interface policy.
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "legal_replay": {
+      "type": "boolean",
+      "default": false
+    },
+    "max_depth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_games": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_report_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_tokens": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_work": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    },
+    "strict": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube game profile pgn-format --input request.json
+```
+
+## game.chess.pgn.parse
+
+Parse PGN tags and variations with source spans and optional legal replay.
+
+Category: `games`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `text` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Private fixture values are omitted here; capture and retention require explicit interface policy.
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "legal_replay": {
+      "type": "boolean",
+      "default": false
+    },
+    "max_depth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_games": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_report_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_tokens": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_work": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    },
+    "strict": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube game profile pgn-parse --input request.json
+```
+
+## game.latin.validate
+
+Check Latin square clues and report ordered duplicate and range evidence.
+
+Category: `games`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `grid` | `json` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "grid": {
+      "cells": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "size": 2
+    }
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "max_work": {
+      "description": "Optional tighter work ceiling in the profile's documented work units.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube game profile latin-square --input request.json
+```
+
+## game.nonogram.line
+
+Count exact nonogram line completions and identify forced cells.
+
+Category: `games`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `line` | `json` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "line": {
+      "cells": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "clues": [
+        3
+      ]
+    }
+  },
+  "parameters": {
+    "enumerate": 1
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "enumerate": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "maximum": 1000,
+      "minimum": 0
+    },
+    "max_work": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube game profile nonogram-line --input request.json
+```
+
+## game.sudoku.validate
+
+Validate rows, columns and the selected Sudoku region partition.
+
+Category: `games`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `grid` | `json` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "grid": {
+      "cells": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "size": 2
+    }
+  },
+  "parameters": {
+    "layout": {
+      "profile": "explicit",
+      "regions": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    }
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SudokuOptions",
+  "type": "object",
+  "properties": {
+    "layout": {
+      "$ref": "#/$defs/Layout"
+    },
+    "max_work": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Layout": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "const": "standard9x9"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "profile"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "const": "explicit"
+            },
+            "regions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Region"
+              },
+              "maxItems": 64
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "profile",
+            "regions"
+          ]
+        }
+      ]
+    },
+    "Region": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "format": "uint16",
+        "maximum": 65535,
+        "minimum": 0
+      },
+      "maxItems": 64
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube game profile sudoku --input request.json
+```
+
 ## graph.all_pairs_paths
 
 Compute exact Floyd–Warshall distances and identify unbounded pairs.

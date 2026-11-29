@@ -72,7 +72,7 @@ console.log('Installed package: Node '+process.version+'; all '+fixtures.length+
   await readFile(compiler);
   run(process.execPath, [compiler, '--strict', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--outDir', 'compiled-consumer', 'consumer.mts']);
   run(process.execPath, [join(directory, 'compiled-consumer/consumer.mjs')]);
-  for (const name of ['signal-profiles', 'legacy-profiles', 'protocol-profiles']) {
+  for (const name of ['signal-profiles', 'legacy-profiles', 'protocol-profiles', 'game-profiles']) {
     const source = join(directory, `node_modules/@cubearc/cube/examples/${name}.mts`);
     await writeFile(join(directory, `${name}.mts`), await readFile(source));
     run(process.execPath, [compiler, '--strict', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--outDir', 'compiled-consumer', `${name}.mts`]);

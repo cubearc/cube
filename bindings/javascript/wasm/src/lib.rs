@@ -1,6 +1,7 @@
 //! Thin ABI qualification over actual Core APIs; algorithms remain in Core.
 use cube_core::{
     errors::{ErrorCode, OperationError},
+    games::profiles as games,
     legacy::profiles as legacy,
     media::signal::profiles,
     operations::{contracts, execution},
@@ -42,6 +43,11 @@ pub fn uses_protocol_limits(operation: &str) -> bool {
 }
 
 #[wasm_bindgen]
+pub fn uses_game_limits(operation: &str) -> bool {
+    games::OPERATIONS.iter().any(|entry| entry.id == operation)
+}
+
+#[wasm_bindgen]
 pub fn runtime_limits_json() -> String {
     let direct = budget();
     serde_json::json!({
@@ -65,6 +71,11 @@ pub fn runtime_limits_json() -> String {
         "protocol": {
             "inputBytes": PROTOCOL_VALUE_BYTES, "outputBytes": PROTOCOL_VALUE_BYTES,
             "documentBytes": protocol::MAX_DOCUMENT, "documentDepth": DIRECT_DOCUMENT_DEPTH,
+            "documentNodes": PROTOCOL_DOCUMENT_NODES,
+        },
+        "game": {
+            "inputBytes": games::MAX_DOCUMENT, "outputBytes": games::MAX_OUTPUT,
+            "documentBytes": games::MAX_DOCUMENT, "documentDepth": DIRECT_DOCUMENT_DEPTH,
             "documentNodes": PROTOCOL_DOCUMENT_NODES,
         },
         "recipe": {
@@ -167,11 +178,18 @@ pub fn execute_protocol_json(document: &str) -> Result<String, String> {
     invoke_document(document, Transport::Protocol)
 }
 
+/// Bounded named game records and reports.
+#[wasm_bindgen]
+pub fn execute_game_json(document: &str) -> Result<String, String> {
+    invoke_document(document, Transport::Game)
+}
+
 enum Transport {
     Direct,
     Signal,
     Legacy,
     Protocol,
+    Game,
 }
 
 fn invoke_document(document: &str, transport: Transport) -> Result<String, String> {
@@ -183,6 +201,15 @@ fn invoke_document(document: &str, transport: Transport) -> Result<String, Strin
             execution::Budget {
                 input_bytes: SIGNAL_DOCUMENT_BYTES,
                 output_bytes: profiles::MAX_DOCUMENT,
+                ..budget()
+            },
+        ),
+        Transport::Game => (
+            games::MAX_DOCUMENT,
+            PROTOCOL_DOCUMENT_NODES,
+            execution::Budget {
+                input_bytes: games::MAX_DOCUMENT,
+                output_bytes: games::MAX_OUTPUT,
                 ..budget()
             },
         ),
@@ -223,6 +250,7 @@ fn invoke_document(document: &str, transport: Transport) -> Result<String, Strin
         Transport::Signal => uses_signal_limits(&request.operation),
         Transport::Legacy => uses_legacy_limits(&request.operation),
         Transport::Protocol => uses_protocol_limits(&request.operation),
+        Transport::Game => uses_game_limits(&request.operation),
     };
     if !compatible {
         return Err(execution_error(execution::Failure("unsupported_operation")));

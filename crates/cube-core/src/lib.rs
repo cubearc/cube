@@ -16,6 +16,7 @@ pub mod errors;
 pub mod esolang;
 pub mod forensics;
 mod formal_work;
+pub mod games;
 pub mod graph;
 pub mod hashing;
 pub mod image;

@@ -27,3 +27,9 @@ The `cube_core::protocol` module exposes byte framing, transfer encodings,
 web parsing, timestamps, identifiers and GSM/SMS using regular Rust types.
 See [offline protocols](../reference/topics/offline-protocols.md) for the
 selected specifications and wire representations.
+
+## Game profiles
+
+The `cube_core::games` modules expose standard chess notation and legal moves,
+grid validation, nonogram lines and card shuffles using concrete Rust types.
+[Game formats and combinatorial operations](../reference/topics/game-formats.md)

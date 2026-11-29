@@ -3295,3 +3295,24 @@ def execute_protocol_profile(
 ) -> dict[str, Any]:
     """Run an offline Core protocol profile with native bytes for byte ports."""
     ...
+
+GameProfileId = Literal[
+    "game.cards.shuffle",
+    "game.chess.apply",
+    "game.chess.fen.format",
+    "game.chess.fen.parse",
+    "game.chess.moves",
+    "game.chess.pgn.format",
+    "game.chess.pgn.parse",
+    "game.latin.validate",
+    "game.nonogram.line",
+    "game.sudoku.validate",
+]
+
+def execute_game_profile(
+    operation: GameProfileId,
+    inputs: dict[str, Any],
+    parameters: dict[str, Any],
+) -> dict[str, Any]:
+    """Run a bounded offline game profile with named inputs and results."""
+    ...

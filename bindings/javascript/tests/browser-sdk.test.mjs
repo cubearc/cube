@@ -96,8 +96,13 @@ test('browser SDK verifies static assets and dedicated workers terminate and res
       directLength: sameProtocolOutput.length,
       leading: Array.from(protocol.value.output.subarray(74, 79)),
     };
+    const game = await worker.execute({
+      operation: 'game.chess.pgn.parse', version: 1,
+      inputs: { input: ' '.repeat((1 << 20) - 1) + '*' },
+    });
+    const gameSummary = { span: game.value.report.games[0].span, result: game.value.report.games[0].result };
     worker.terminate();
-    return { frame, protocolSummary, legacy: legacy.value.report, largeContext, largeOtherOperation, missing, direct: Array.from(direct.output), encoded, stopped, busy,
+    return { frame, protocolSummary, gameSummary, legacy: legacy.value.report, largeContext, largeOtherOperation, missing, direct: Array.from(direct.output), encoded, stopped, busy,
       decoded: Array.from(decoded.value.output), firstGeneration: encoded.generation, nextGeneration: decoded.generation,
       original: Array.from(original), adapterIds: worker.pipelineAdapters.map(row => row.operation).sort(), sourceDirty: worker.build.sourceDirty };
   });
@@ -116,6 +121,7 @@ test('browser SDK verifies static assets and dedicated workers terminate and res
   assert.deepEqual(result.protocolSummary, {
     workerLength: wireLength, directLength: wireLength, leading: [65, 65, 13, 10, 65],
   });
+  assert.deepEqual(result.gameSummary, { span: { start: (1 << 20) - 1, end: 1 << 20 }, result: '*' });
   assert.equal(result.legacy.kind, 'mz');
   assert.deepEqual(result.legacy.load_image, {offset: 32, length: 4});
   assert.equal(result.legacy.trailing_length, (3 << 20) - 36);

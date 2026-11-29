@@ -16,6 +16,7 @@ mod constantcmd;
 mod digitalcmd;
 mod esolangcmd;
 mod filecmd;
+mod gamecmd;
 mod graphcmd;
 mod imagecmd;
 mod input;
@@ -114,6 +115,11 @@ enum Command {
     Legacy {
         #[command(subcommand)]
         command: legacycmd::Command,
+    },
+    /// Parse game records, validate grids, and apply explicit card shuffles
+    Game {
+        #[command(subcommand)]
+        command: gamecmd::Command,
     },
     /// Parse and convert explicitly supplied offline protocols and web formats
     Protocol {
@@ -1252,6 +1258,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         Command::Recipe { command } => recipecmd::run(command, &mut output)?,
         Command::Legacy { command } => legacycmd::run(command, &mut output)?,
         Command::Protocol { command } => protocolcmd::run(command, &mut output)?,
+        Command::Game { command } => gamecmd::run(command, &mut output)?,
         Command::Audio { command } => audiocmd::run(command, &mut output)?,
         Command::Number {
             command:

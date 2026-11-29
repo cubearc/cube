@@ -10,6 +10,16 @@ from cube import _native
 # Compatibility fixture for existing IDs and their actual SDK entry points.
 # This is test evidence, never a runtime catalog or execution registry.
 SDK_BINDINGS = {
+    "game.cards.shuffle": "execute_game_profile",
+    "game.chess.apply": "execute_game_profile",
+    "game.chess.fen.format": "execute_game_profile",
+    "game.chess.fen.parse": "execute_game_profile",
+    "game.chess.moves": "execute_game_profile",
+    "game.chess.pgn.format": "execute_game_profile",
+    "game.chess.pgn.parse": "execute_game_profile",
+    "game.latin.validate": "execute_game_profile",
+    "game.nonogram.line": "execute_game_profile",
+    "game.sudoku.validate": "execute_game_profile",
     "binary.cobs.decode": "execute_protocol_profile",
     "binary.cobs.encode": "execute_protocol_profile",
     "binary.ppp.decode": "execute_protocol_profile",

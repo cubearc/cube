@@ -1,7 +1,16 @@
 name: Cube CLI distribution
+run-name: >-
+  ${{ inputs.release != '' && format('Resume {0}', inputs.release)
+      || github.ref_type == 'tag' && format('Publish {0}', github.ref_name)
+      || 'Qualify CLI packages' }}
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Existing stable release to resume across Homebrew and APT
+        type: string
+        required: false
   push:
     tags: ['v[0-9]*']
 
@@ -9,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.ref_type == 'tag' && 'cli-release' || 'cli-package-check' }}
+  group: ${{ (github.ref_type == 'tag' || inputs.release != '') && 'cli-release' || 'cli-package-check' }}
   cancel-in-progress: false
 
 jobs:
@@ -30,13 +39,14 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow release.yml \
               --branch main --commit "$GITHUB_SHA" --event workflow_dispatch \
-              --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+              --status success --limit 10 --json databaseId,displayTitle \
+              --jq '[.[] | select(.displayTitle == "Qualify CLI packages")][0].databaseId // empty')
           fi
           printf 'run=%s\n' "$run" >> "$GITHUB_OUTPUT"
 
   packages:
     needs: plan
-    if: needs.plan.outputs.artifact-run == ''
+    if: needs.plan.outputs.artifact-run == '' && (github.ref_type == 'tag' || inputs.release == '')
     name: Package and test ${{ matrix.target }}
     strategy:
       fail-fast: false
@@ -113,9 +123,11 @@ jobs:
   publish:
     runs-on: ubuntu-24.04
     if: >-
-      ${{ !cancelled() && github.ref_type == 'tag' && github.repository == 'cubearc/cube'
+      ${{ !cancelled() && github.repository == 'cubearc/cube'
       && needs.plan.result == 'success'
-      && (needs.packages.result == 'success' || needs.plan.outputs.artifact-run != '') }}
+      && ((github.ref_type == 'tag'
+          && (needs.packages.result == 'success' || needs.plan.outputs.artifact-run != ''))
+        || (github.ref == 'refs/heads/main' && inputs.release != '')) }}
     needs: [plan, packages]
     timeout-minutes: 90
     permissions:
@@ -124,8 +136,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       QUALIFIED_PACKAGE_RUN: ${{ needs.plan.outputs.artifact-run }}
+      RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release }}
     outputs:
       previous: ${{ steps.release.outputs.previous }}
+      tag: ${{ steps.release.outputs.tag }}
       version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -137,7 +151,8 @@ jobs:
           python-version: '3.12'
       - name: Require the existing quality gates on the tagged main commit
         run: |
-          commit=$(git rev-parse HEAD)
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          commit=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
           git fetch --no-tags origin main:refs/remotes/origin/main
           git merge-base --is-ancestor "$commit" refs/remotes/origin/main
           for workflow in ci.yml javascript.yml play-integration.yml documentation.yml; do
@@ -155,18 +170,27 @@ jobs:
       - name: Publish the complete versioned release
         id: release
         run: |
-          version=$(python release/package.py version --tag "$GITHUB_REF_NAME")
-          previous=$(python release/release.py previous "$GITHUB_REF_NAME")
-          gh run download "${QUALIFIED_PACKAGE_RUN:-$GITHUB_RUN_ID}" --repo "$GITHUB_REPOSITORY" --pattern 'cube-cli-*' --dir staging
-          mkdir dist
-          find staging -type f -exec cp -t dist -- {} +
-          python release/release.py publish "$GITHUB_REF_NAME" dist
-          printf 'version=%s\nprevious=%s\n' "$version" "$previous" >> "$GITHUB_OUTPUT"
+          previous=$(python release/release.py previous "$RELEASE_TAG")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version=$(python release/package.py version --tag "$RELEASE_TAG")
+            gh run download "${QUALIFIED_PACKAGE_RUN:-$GITHUB_RUN_ID}" --repo "$GITHUB_REPOSITORY" --pattern 'cube-cli-*' --dir staging
+            mkdir dist
+            find staging -type f -exec cp -t dist -- {} +
+            python release/release.py publish "$RELEASE_TAG" dist
+          else
+            python release/release.py verify-latest "$RELEASE_TAG"
+            version=${RELEASE_TAG#v}
+          fi
+          printf 'tag=%s\nversion=%s\nprevious=%s\n' "$RELEASE_TAG" "$version" "$previous" >> "$GITHUB_OUTPUT"
+
 
   homebrew:
     name: Update the Homebrew tap from public release assets
     runs-on: ubuntu-24.04
     needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    env:
+      RELEASE_TAG: ${{ needs.publish.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,18 +201,20 @@ jobs:
       - name: Download and verify released checksums
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python release/release.py download "$GITHUB_REF_NAME" released
+        run: python release/release.py download "$RELEASE_TAG" released
       - name: Fast-forward the tap formula
         env:
           GH_TOKEN: ${{ github.token }}
           CUBE_TAP_DEPLOY_KEY: ${{ secrets.CUBE_TAP_DEPLOY_KEY }}
-        run: bash release/update-tap.sh "$GITHUB_REF_NAME" released
+        run: bash release/update-tap.sh "$RELEASE_TAG" released
 
   apt:
     name: Sign the APT index for publicly released .deb files
     runs-on: ubuntu-24.04
     needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     env:
+      RELEASE_TAG: ${{ needs.publish.outputs.tag }}
       PREVIOUS_TAG: ${{ needs.publish.outputs.previous }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -201,8 +227,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python release/release.py verify-latest "$GITHUB_REF_NAME"
-          python release/release.py download "$GITHUB_REF_NAME" released
+          python release/release.py verify-latest "$RELEASE_TAG"
+          python release/release.py download "$RELEASE_TAG" released
           if [[ -n "$PREVIOUS_TAG" ]]; then
             python release/release.py download "$PREVIOUS_TAG" previous
           fi
@@ -222,6 +248,7 @@ jobs:
   apt-deploy:
     name: Publish the Cube APT repository
     needs: apt
+    if: ${{ !cancelled() && needs.apt.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -238,12 +265,14 @@ jobs:
   apt-verify:
     name: Test published APT on ${{ matrix.image }}
     needs: [publish, apt-deploy]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.apt-deploy.result == 'success' }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         image: ['ubuntu:22.04', 'ubuntu:24.04', 'debian:12', 'debian:13']
     env:
+      RELEASE_TAG: ${{ needs.publish.outputs.tag }}
       VERSION: ${{ needs.publish.outputs.version }}
       PREVIOUS_TAG: ${{ needs.publish.outputs.previous }}
       IMAGE: ${{ matrix.image }}
@@ -266,6 +295,7 @@ jobs:
   public-verify:
     name: Test published packages on ${{ matrix.os }}
     needs: [publish, homebrew]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.homebrew.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -276,6 +306,7 @@ jobs:
           - {os: macos-26-intel, target: x86_64-apple-darwin}
           - {os: windows-2025, target: x86_64-pc-windows-msvc}
     env:
+      RELEASE_TAG: ${{ needs.publish.outputs.tag }}
       VERSION: ${{ needs.publish.outputs.version }}
       PREVIOUS_TAG: ${{ needs.publish.outputs.previous }}
       TARGET: ${{ matrix.target }}
@@ -291,7 +322,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python release/release.py download "$GITHUB_REF_NAME" released
+          python release/release.py download "$RELEASE_TAG" released
           if [[ -n "$PREVIOUS_TAG" ]]; then
             python release/release.py download "$PREVIOUS_TAG" previous
           fi

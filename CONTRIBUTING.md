@@ -256,3 +256,8 @@ links to the commit or PR and validation results. Close an issue and mark its
 Project item Done only when its acceptance criteria are validated and the work
 has reached the target branch. A push to a feature branch alone does not complete
 an issue. Keep unfinished tasks open and describe any remaining work or blockers.
+
+## CLI distribution
+
+See [Release the Cube CLI](release/README.md) for package targets, publishing
+permissions, signing and release validation.

@@ -53,7 +53,7 @@ fn help_version_and_discovery() {
     success(
         &["--version"],
         b"",
-        format!("cube {}\n", env!("CARGO_PKG_VERSION")).as_bytes(),
+        format!("cube {}\n", include_str!("../RELEASE_VERSION").trim_ascii()).as_bytes(),
     );
     let output = cube(&["ops", "list"], b"");
     assert!(output.status.success());

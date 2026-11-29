@@ -13,7 +13,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    name: Select package evidence for this revision
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact-run: ${{ steps.plan.outputs.run }}
+    steps:
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow release.yml \
+              --branch main --commit "$GITHUB_SHA" --event workflow_dispatch \
+              --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          fi
+          printf 'run=%s\n' "$run" >> "$GITHUB_OUTPUT"
+
   packages:
+    needs: plan
+    if: needs.plan.outputs.artifact-run == ''
     name: Package and test ${{ matrix.target }}
     strategy:
       fail-fast: false
@@ -89,14 +112,18 @@ jobs:
 
   publish:
     runs-on: ubuntu-24.04
-    if: github.ref_type == 'tag' && github.repository == 'cubearc/cube'
-    needs: packages
-    timeout-minutes: 45
+    if: >-
+      ${{ !cancelled() && github.ref_type == 'tag' && github.repository == 'cubearc/cube'
+      && needs.plan.result == 'success'
+      && (needs.packages.result == 'success' || needs.plan.outputs.artifact-run != '') }}
+    needs: [plan, packages]
+    timeout-minutes: 90
     permissions:
       contents: write
       actions: read
     env:
       GH_TOKEN: ${{ github.token }}
+      QUALIFIED_PACKAGE_RUN: ${{ needs.plan.outputs.artifact-run }}
     outputs:
       previous: ${{ steps.release.outputs.previous }}
       version: ${{ steps.release.outputs.version }}
@@ -113,9 +140,9 @@ jobs:
           commit=$(git rev-parse HEAD)
           git fetch --no-tags origin main:refs/remotes/origin/main
           git merge-base --is-ancestor "$commit" refs/remotes/origin/main
-          for workflow in ci.yml javascript.yml documentation.yml; do
+          for workflow in ci.yml javascript.yml play-integration.yml documentation.yml; do
             passed=
-            for attempt in {1..80}; do
+            for attempt in {1..120}; do
               passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" \
                 --branch main --commit "$commit" --event push --status success --limit 1 \
                 --json databaseId --jq '.[0].databaseId // empty')
@@ -130,7 +157,7 @@ jobs:
         run: |
           version=$(python release/package.py version --tag "$GITHUB_REF_NAME")
           previous=$(python release/release.py previous "$GITHUB_REF_NAME")
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'cube-cli-*' --dir staging
+          gh run download "${QUALIFIED_PACKAGE_RUN:-$GITHUB_RUN_ID}" --repo "$GITHUB_REPOSITORY" --pattern 'cube-cli-*' --dir staging
           mkdir dist
           find staging -type f -exec cp -t dist -- {} +
           python release/release.py publish "$GITHUB_REF_NAME" dist

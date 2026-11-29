@@ -11,8 +11,6 @@ import zipfile
 from collections.abc import Callable
 from pathlib import Path
 
-import tomllib
-
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = (
     "x86_64-unknown-linux-gnu",
@@ -26,13 +24,11 @@ VERSION = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)", re.ASCII
 
 
 def cli_version():
-    with (ROOT / "crates/cube-cli/Cargo.toml").open("rb") as manifest:
-        version = tomllib.load(manifest)["package"]["version"]
-    if version == {"workspace": True}:
-        with (ROOT / "Cargo.toml").open("rb") as manifest:
-            version = tomllib.load(manifest)["workspace"]["package"]["version"]
-    if not isinstance(version, str) or not VERSION.fullmatch(version):
-        raise ValueError("CLI version must be a stable three-part version")
+    version = (
+        (ROOT / "crates/cube-cli/RELEASE_VERSION").read_text(encoding="ascii").strip()
+    )
+    if not VERSION.fullmatch(version):
+        raise ValueError("CLI release version must be a stable three-part version")
     return version
 
 

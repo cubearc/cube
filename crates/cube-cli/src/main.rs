@@ -76,10 +76,12 @@ mod webcmd;
 mod wordcmd;
 mod xxteacmd;
 
+const RELEASE_VERSION: &str = include_str!("../RELEASE_VERSION").trim_ascii();
+
 #[derive(Parser)]
 #[command(
     name = "cube",
-    version,
+    version = RELEASE_VERSION,
     about = "Data transformation, cryptography, digital forensics, and investigative workflows"
 )]
 struct Cli {

@@ -26,7 +26,7 @@ move engine uses cozy-chess 0.3.4 with its portable defaults. [Edwards' FEN and 
 
 ```sh
 cube game profile chess-apply \
-  --text '{"inputs":{"fen":"7k/8/8/8/8/8/8/K7 w - - 0 1","moves":["a1a2"]}}'
+  --text '{"inputs":{"fen":"7k/8/8/8/8/8/8/K7 w - - 0 1","moves":["a1a2"]},"parameters":{}}'
 ```
 
 The result has Black to move and reports `h8g7`, `h8g8` and `h8h7`.

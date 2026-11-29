@@ -29,8 +29,6 @@ fi
 apt-get install -y --no-install-recommends cube
 test "$(dpkg-query -W -f='${Version}' cube)" = "$version"
 bash release/smoke.sh /usr/bin/cube "$version"
-test -s /usr/share/doc/cube/LICENSE
-test -s /usr/share/doc/cube/THIRD_PARTY_NOTICES
 apt-get remove -y cube
 if command -v cube; then exit 1; fi
 test ! -e /usr/share/doc/cube/THIRD_PARTY_NOTICES
@@ -41,12 +39,17 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 cd "$scratch"
 install_release_deb() {
-    local candidate=$1 name url
+    local candidate=$1 name url payload
     name="cube_${candidate}_amd64.deb"
     url="https://github.com/cubearc/cube/releases/download/v$candidate"
     curl -fsSLO "$url/$name"
     curl -fsSLO "$url/SHA256SUMS"
     grep -F "  $name" SHA256SUMS | sha256sum -c -
+    # Minimal images may exclude documentation during installation.
+    payload="payload-$candidate"
+    dpkg-deb --extract "$name" "$payload"
+    test -s "$payload/usr/share/doc/cube/LICENSE"
+    test -s "$payload/usr/share/doc/cube/THIRD_PARTY_NOTICES"
     apt-get install -y --no-install-recommends "./$name"
     bash /src/release/smoke.sh /usr/bin/cube "$candidate"
 }

@@ -156,7 +156,7 @@ fn owning_declarations_cover_the_measured_crypto_and_puzzle_scope() {
         }
     }
     assert_eq!(annotated, 455);
-    assert_eq!(ids.len(), 684);
+    assert_eq!(ids.len(), 706);
     assert_eq!(cube_core::pipeline::supported_adapters().len(), 114);
 }
 #[test]

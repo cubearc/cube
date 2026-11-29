@@ -79,8 +79,14 @@ test('browser SDK verifies static assets and dedicated workers terminate and res
     const largeOtherOperation = await worker.execute({
       operation: 'encoding.base64.encode', version: 1, inputs: { input: recording },
     }).then(() => 'unexpected-success', error => error.code);
+    const mzBytes = new Uint8Array(3 << 20);
+    mzBytes.set([0x4d, 0x5a, 36, 0, 1, 0, 0, 0, 2, 0]);
+    const legacy = await worker.execute({
+      operation: 'file.dos_layout.inspect', version: 1, inputs: {input: mzBytes},
+      parameters: {profile: 'mz'},
+    });
     worker.terminate();
-    return { frame, largeContext, largeOtherOperation, missing, direct: Array.from(direct.output), encoded, stopped, busy,
+    return { frame, legacy: legacy.value.report, largeContext, largeOtherOperation, missing, direct: Array.from(direct.output), encoded, stopped, busy,
       decoded: Array.from(decoded.value.output), firstGeneration: encoded.generation, nextGeneration: decoded.generation,
       original: Array.from(original), adapterIds: worker.pipelineAdapters.map(row => row.operation).sort(), sourceDirty: worker.build.sourceDirty };
   });
@@ -94,6 +100,9 @@ test('browser SDK verifies static assets and dedicated workers terminate and res
   assert.deepEqual(result.decoded, [0, 255, 128, 1]);
   assert.deepEqual(result.original, [1, 1, 1, 1]);
   assert.deepEqual(result.adapterIds, expectedAdapters);
+  assert.equal(result.legacy.kind, 'mz');
+  assert.deepEqual(result.legacy.load_image, {offset: 32, length: 4});
+  assert.equal(result.legacy.trailing_length, (3 << 20) - 36);
   assert.equal(result.frame.output.status, 'decoded');
   assert.equal(result.frame.output.vis, 44);
   assert.equal(result.frame.image.width, 320);

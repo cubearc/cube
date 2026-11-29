@@ -291,3 +291,13 @@ and [PURPLE Type B](../reference/topics/purple.md) also execute through Core in
 WebAssembly. Fialka takes named `codes` and `settings`; RED and PURPLE take
 `text` and `settings`. Generated TypeScript contracts preserve their respective
 contact/text outputs, complete `final_state` and optional trace structure.
+
+
+## Historical profiles
+
+The packaged `examples/legacy-profiles.mts` inspects a raw load segment and
+checks the retained byte array. Load historical files into `Uint8Array` and
+select the profile explicitly. Historical operations use their own bounded
+document transport in Node, in the browser and in the dedicated worker.
+
+See [historical encodings and media](../reference/topics/legacy-media.md).

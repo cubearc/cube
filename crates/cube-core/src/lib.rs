@@ -20,6 +20,7 @@ pub mod graph;
 pub mod hashing;
 pub mod image;
 pub mod investigation;
+pub mod legacy;
 pub mod logic;
 pub mod media;
 pub mod numbers;

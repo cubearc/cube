@@ -20,6 +20,7 @@ mod graphcmd;
 mod imagecmd;
 mod input;
 mod investigatecmd;
+mod legacycmd;
 mod lexicalcmd;
 mod logiccmd;
 mod multisetcmd;
@@ -108,6 +109,11 @@ enum Command {
     },
     /// Analyze exact caller-owned sequences and patterns
     Sequence(sequencecmd::Command),
+    /// Inspect or convert offline historical encodings and media
+    Legacy {
+        #[command(subcommand)]
+        command: legacycmd::Command,
+    },
     /// Exact bounded caller-supplied multigraph queries
     Graph {
         #[command(subcommand)]
@@ -1238,6 +1244,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         Command::Investigate { command } => investigatecmd::run(command, &mut output)?,
         Command::Pipeline { command } => pipelinecmd::run(command, &mut output)?,
         Command::Recipe { command } => recipecmd::run(command, &mut output)?,
+        Command::Legacy { command } => legacycmd::run(command, &mut output)?,
         Command::Audio { command } => audiocmd::run(command, &mut output)?,
         Command::Number {
             command:

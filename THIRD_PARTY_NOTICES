@@ -34112,3 +34112,24 @@ windows-core-0.62.2, windows-implement-0.60.2, windows-interface-0.59.3, windows
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
+
+Historical decoding profiles
+============================
+
+CP437 and CP037 mappings use the Unicode Consortium Microsoft vendor tables
+revision 2.00, dated 1996-04-24. The Unicode Data Files and Software license
+printed above applies to the mapping data. The exact upstream files are
+https://www.unicode.org/Public/MAPPINGS/VENDORS/MICSFT/PC/CP437.TXT and
+https://www.unicode.org/Public/MAPPINGS/VENDORS/MICSFT/EBCDIC/CP037.TXT.
+
+Keyboard/Keypad identifiers and registered names are from the USB-IF HID Usage
+Tables 1.7, https://www.usb.org/sites/default/files/hut1_7.pdf, page 0x07 of the
+embedded HidUsageTables.json data.
+
+mos-6502-0.25.0 declares MIT OR Apache-2.0. Cube uses the Apache-2.0 option.
+Corresponding source is available at https://crates.io/crates/mos-6502/0.25.0.
+The Apache-2.0 license is in this distribution.
+
+m68000-0.2.3 by Stovent is licensed under the Mozilla Public License, v. 2.0.
+The unmodified source is available at https://crates.io/crates/m68000/0.2.3
+and the license is available at https://mozilla.org/MPL/2.0/.

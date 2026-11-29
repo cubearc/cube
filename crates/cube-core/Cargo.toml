@@ -7,6 +7,8 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+m68000 = "=0.2.3"
+mos-6502 = "=0.25.0"
 frodo-kem = { version = "=0.1.0", default-features = false, features = ["frodo640shake"] }
 hqc-kem = { version = "=0.1.0-rc.0", default-features = false, features = ["dcap"] }
 pq-mceliece = { version = "=0.3.0", default-features = false, features = ["mceliece460896f", "decapsulate"] }

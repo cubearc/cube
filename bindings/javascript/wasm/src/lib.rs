@@ -1,6 +1,7 @@
 //! Thin ABI qualification over actual Core APIs; algorithms remain in Core.
 use cube_core::{
     errors::{ErrorCode, OperationError},
+    legacy::profiles as legacy,
     media::signal::profiles,
     operations::{contracts, execution},
     pipeline::{self, recipe::Recipe},
@@ -14,6 +15,8 @@ const DIRECT_DOCUMENT_DEPTH: u8 = 32;
 const DIRECT_DOCUMENT_NODES: usize = 65536;
 const SIGNAL_DOCUMENT_BYTES: usize = 24 * 1024 * 1024;
 const SIGNAL_DOCUMENT_NODES: usize = 2 * 262_144 + 16_384;
+const LEGACY_BINARY_BYTES: usize = 32 << 20;
+const LEGACY_DOCUMENT_NODES: usize = 2_500_000;
 const SIGNAL_BINARY_BYTES: usize = SIGNAL_DOCUMENT_BYTES / 4 * 3;
 
 #[wasm_bindgen]
@@ -21,6 +24,11 @@ pub fn uses_signal_limits(operation: &str) -> bool {
     profiles::OPERATIONS
         .iter()
         .any(|entry| entry.id == operation)
+}
+
+#[wasm_bindgen]
+pub fn uses_legacy_limits(operation: &str) -> bool {
+    legacy::OPERATIONS.iter().any(|entry| entry.id == operation)
 }
 
 #[wasm_bindgen]
@@ -38,6 +46,11 @@ pub fn runtime_limits_json() -> String {
             "inputBytes": SIGNAL_BINARY_BYTES, "outputBytes": profiles::MAX_DOCUMENT,
             "documentBytes": SIGNAL_DOCUMENT_BYTES, "documentDepth": DIRECT_DOCUMENT_DEPTH,
             "documentNodes": SIGNAL_DOCUMENT_NODES,
+        },
+        "legacy": {
+            "inputBytes": LEGACY_BINARY_BYTES, "outputBytes": 24 << 20,
+            "documentBytes": legacy::MAX_DOCUMENT, "documentDepth": DIRECT_DOCUMENT_DEPTH,
+            "documentNodes": LEGACY_DOCUMENT_NODES,
         },
         "recipe": {
             "documentBytes": pipeline::json::MAX_DOCUMENT_BYTES, "documentDepth": pipeline::json::MAX_DEPTH,
@@ -118,18 +131,31 @@ pub fn executors_json() -> Result<String, String> {
 
 #[wasm_bindgen]
 pub fn execute_json(document: &str) -> Result<String, String> {
-    invoke_document(document, false)
+    invoke_document(document, Transport::Direct)
 }
 
 /// A separately bounded transport for raw SMF and long PCM recordings.
 #[wasm_bindgen]
 pub fn execute_signal_json(document: &str) -> Result<String, String> {
-    invoke_document(document, true)
+    invoke_document(document, Transport::Signal)
 }
 
-fn invoke_document(document: &str, signal: bool) -> Result<String, String> {
-    let (document_bytes, document_nodes, budget) = if signal {
-        (
+/// A separately bounded transport for local historical media profiles.
+#[wasm_bindgen]
+pub fn execute_legacy_json(document: &str) -> Result<String, String> {
+    invoke_document(document, Transport::Legacy)
+}
+
+enum Transport {
+    Direct,
+    Signal,
+    Legacy,
+}
+
+fn invoke_document(document: &str, transport: Transport) -> Result<String, String> {
+    let (document_bytes, document_nodes, budget) = match transport {
+        Transport::Direct => (DIRECT_DOCUMENT_BYTES, DIRECT_DOCUMENT_NODES, budget()),
+        Transport::Signal => (
             SIGNAL_DOCUMENT_BYTES,
             SIGNAL_DOCUMENT_NODES,
             execution::Budget {
@@ -137,9 +163,16 @@ fn invoke_document(document: &str, signal: bool) -> Result<String, String> {
                 output_bytes: profiles::MAX_DOCUMENT,
                 ..budget()
             },
-        )
-    } else {
-        (DIRECT_DOCUMENT_BYTES, DIRECT_DOCUMENT_NODES, budget())
+        ),
+        Transport::Legacy => (
+            legacy::MAX_DOCUMENT,
+            LEGACY_DOCUMENT_NODES,
+            execution::Budget {
+                input_bytes: legacy::MAX_DOCUMENT,
+                output_bytes: 24 << 20,
+                ..budget()
+            },
+        ),
     };
     let value = pipeline::json::parse_with_limits(
         document,
@@ -154,7 +187,12 @@ fn invoke_document(document: &str, signal: bool) -> Result<String, String> {
             "use an exact named operation invocation",
         ))
     })?;
-    if signal && !uses_signal_limits(&request.operation) {
+    let compatible = match transport {
+        Transport::Direct => true,
+        Transport::Signal => uses_signal_limits(&request.operation),
+        Transport::Legacy => uses_legacy_limits(&request.operation),
+    };
+    if !compatible {
         return Err(execution_error(execution::Failure("unsupported_operation")));
     }
     let entry = execution::describe(&request.operation, budget).map_err(execution_error)?;
@@ -191,6 +229,33 @@ fn limit(size: usize, operation: &'static str) -> Result<(), String> {
 pub fn encode_base64(input: &[u8]) -> Result<String, String> {
     limit(input.len(), "encoding.base64.encode")?;
     Ok(cube_core::encoding::base64_encode(input))
+}
+
+#[wasm_bindgen]
+pub fn encode_legacy_base64(input: &[u8]) -> Result<String, String> {
+    if input.len() > LEGACY_BINARY_BYTES {
+        return Err(error(OperationError::new(
+            ErrorCode::ResourceLimit,
+            "legacy bytes exceed 32 MiB",
+        )));
+    }
+    Ok(cube_core::encoding::base64_encode(input))
+}
+
+#[wasm_bindgen]
+pub fn decode_legacy_base64(input: &str) -> Result<Vec<u8>, String> {
+    if input.len() > (16_usize << 20).div_ceil(3) * 4 {
+        return Err(error(OperationError::new(
+            ErrorCode::ResourceLimit,
+            "legacy byte output exceeds 16 MiB",
+        )));
+    }
+    cube_core::encoding::base64_decode(input).map_err(|_| {
+        error(
+            OperationError::new(ErrorCode::InvalidInput, "input is not canonical Base64")
+                .operation("encoding.base64.decode"),
+        )
+    })
 }
 
 #[wasm_bindgen]

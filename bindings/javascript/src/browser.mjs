@@ -46,11 +46,14 @@ function execute(request) {
       Object.keys(request).some(key => !['operation', 'version', 'inputs', 'parameters'].includes(key))) {
     throw new CubeError('invalid_input', 'Use exact named inputs and parameters.', { operation });
   }
-  const signal = wasm.uses_signal_limits(operation);
-  const bounds = signal ? runtimeLimits().signal : runtimeLimits().direct;
-  const encode = signal ? wasm.encode_signal_base64 : wasm.encode_base64;
-  const decode = signal ? wasm.decode_signal_base64 : wasm.decode_base64;
-  const invoke = signal ? wasm.execute_signal_json : wasm.execute_json;
+  const transport = wasm.uses_signal_limits(operation) ? 'signal'
+    : wasm.uses_legacy_limits(operation) ? 'legacy' : 'direct';
+  const bounds = runtimeLimits()[transport];
+  const [encode, decode, invoke] = {
+    direct: [wasm.encode_base64, wasm.decode_base64, wasm.execute_json],
+    signal: [wasm.encode_signal_base64, wasm.decode_signal_base64, wasm.execute_signal_json],
+    legacy: [wasm.encode_legacy_base64, wasm.decode_legacy_base64, wasm.execute_legacy_json],
+  }[transport];
   const contract = operationContract(operation);
   const wireInputs = Object.fromEntries(Object.entries(inputs).map(([name, value]) => {
     const representation = executor.inputs[name];

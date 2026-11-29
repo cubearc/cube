@@ -5033,6 +5033,79 @@ Example:
 cube binary format ieee754-inspect --text '{"inputs":{"data":{"base64":"gAAAAH+AAAE="}},"parameters":{"format":"binary32","byte_order":"big"}}'
 ```
 
+## binary.instruction.decode
+
+Disassemble documented NMOS 6502 or original MC68000 instructions as inert records.
+
+Category: `binary`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "qSU="
+    }
+  },
+  "parameters": {
+    "origin": 4096,
+    "profile": "nmos_6502"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "origin": {
+      "type": "integer",
+      "format": "uint32",
+      "maximum": 4294967295,
+      "minimum": 0
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile",
+    "origin"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "nmos_6502",
+        "mc68000"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile instructions --input request.json
+```
+
 ## binary.lz4.decode
 
 Decode a standard LZ4 frame or an explicitly selected raw block.
@@ -38985,6 +39058,134 @@ Example:
 cube encode binary --text 'foo'
 ```
 
+## encoding.code_page.decode
+
+Decode the selected OEM or EBCDIC code page while preserving control scalars.
+
+Category: `encoding`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `output` | `text` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "AYI="
+    }
+  },
+  "parameters": {
+    "profile": "cp437"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "cp437",
+        "cp037"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile code-page-decode --input request.json
+```
+
+## encoding.code_page.encode
+
+Encode exact Unicode scalars in an explicit CP437 or CP037 code page.
+
+Category: `encoding`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `text` |
+| Output | `output` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": "AB 9"
+  },
+  "parameters": {
+    "profile": "cp037"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "cp437",
+        "cp037"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile code-page-encode --input request.json
+```
+
 ## encoding.hex.decode
 
 Decode hex with strict documented alphabet rules.
@@ -39165,6 +39366,140 @@ Example:
 
 ```sh
 cube encode octal --text 'foo'
+```
+
+## encoding.retro_text.decode
+
+Decode PETSCII, ATASCII or Apple II monitor bytes with mode and high-bit evidence.
+
+Category: `encoding`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `tokens` | `json` |
+| Output | `text` | `text` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "QQ5B"
+    }
+  },
+  "parameters": {
+    "profile": "petscii_upper_graphics"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "petscii_upper_graphics",
+        "petscii_lower_upper",
+        "atascii",
+        "apple_ii_text"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile retro-text-decode --input request.json
+```
+
+## encoding.retro_text.encode
+
+Encode an explicit historical text subset or validated lossless tokens.
+
+Category: `encoding`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `text` | `text` |
+| Input | `tokens` | `json` |
+| Output | `output` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "text": "A\n"
+  },
+  "parameters": {
+    "profile": "apple_ii_text"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "petscii_upper_graphics",
+        "petscii_lower_upper",
+        "atascii",
+        "apple_ii_text"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile retro-text-encode --input request.json
 ```
 
 ## encoding.url_component.decode
@@ -39790,6 +40125,281 @@ Example:
 cube file appended sample.png
 ```
 
+## file.apple_dos.inspect
+
+Inspect DOS 3.3 catalog and return selected file sectors in explicit Apple II sector order.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+| Output | `file` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "entry": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    },
+    "sector_order": {
+      "$ref": "#/$defs/Order",
+      "default": "dos"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Order": {
+      "type": "string",
+      "enum": [
+        "dos",
+        "prodos"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile apple-dos --input request.json
+```
+
+## file.atari_basic.inspect
+
+Inspect explicit Atari BASIC Revision B or C saved variable and statement tables.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "AAAAAQEBAgEKARkBGQHBAAAAAAAAAAAACgAPDzaALQ5AEAAAAAAW"
+    }
+  },
+  "parameters": {
+    "profile": "revision_c"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "revision_b",
+        "revision_c"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile atari-basic --input request.json
+```
+
+## file.atari_st.inspect
+
+Validate an explicit raw Atari ST disk geometry against its boot sector.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+| Output | `sector` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "AAAAAAAAAAAAAAAAAgAAAAAAAAEAAAAAAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    }
+  },
+  "parameters": {
+    "bytes_per_sector": 512,
+    "sectors_per_track": 1,
+    "sides": 1,
+    "tracks": 1
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StOptions",
+  "type": "object",
+  "properties": {
+    "bytes_per_sector": {
+      "type": "integer",
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    },
+    "sector": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "sectors_per_track": {
+      "type": "integer",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 1
+    },
+    "sides": {
+      "type": "integer",
+      "format": "uint8",
+      "maximum": 2,
+      "minimum": 1
+    },
+    "tracks": {
+      "type": "integer",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "tracks",
+    "sides",
+    "sectors_per_track",
+    "bytes_per_sector"
+  ]
+}
+```
+
+Example:
+
+```sh
+cube legacy profile atari-st --input request.json
+```
+
+## file.atr.inspect
+
+Inspect Atari ATR geometry and select an exact one-based logical sector.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+| Output | `sector` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "lgIIAIAAAAAAAAAAAAAAAEEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  "parameters": {
+    "sector": 1
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AtrOptions",
+  "type": "object",
+  "properties": {
+    "sector": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "maximum": 65536,
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube legacy profile atr --input request.json
+```
+
 ## file.binary.compare
 
 Compare corresponding byte offsets; missing tail bytes remain distinct from zero.
@@ -40100,6 +40710,180 @@ Example:
 cube file carve sample.bin --offset 128 --output recovered.zip --json
 ```
 
+## file.d64.inspect
+
+Inspect Commodore 1541 BAM, directory and PRG or SEQ sector chains.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+| Output | `file` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "entry": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube legacy profile d64 --input request.json
+```
+
+## file.dos_layout.inspect
+
+Inspect DOS COM ranges or MZ headers, relocations and secondary PE signatures.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "kA=="
+    }
+  },
+  "parameters": {
+    "profile": "com"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "com",
+        "mz"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile dos-layout --input request.json
+```
+
+## file.escp.inspect
+
+Inspect a bounded 24-pin Epson ESC/P 2 subset with exact command and payload spans.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "G0BBCg=="
+    }
+  },
+  "parameters": {
+    "profile": "escp2_24_pin"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "escp2_24_pin"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile escp --input request.json
+```
+
 ## file.executable.inspect
 
 Inspect bounded ELF32/64 or PE32/32+ headers and declared extents.
@@ -40191,6 +40975,59 @@ Example:
 
 ```sh
 cube file exif sample.jpg
+```
+
+## file.fat.inspect
+
+Inspect FAT12 or FAT16 short entries and extract a selected file at an explicit partition offset.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+| Output | `file` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "entry": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "partition_offset": {
+      "type": "integer",
+      "format": "uint32",
+      "maximum": 4294967295,
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "partition_offset"
+  ]
+}
+```
+
+Example:
+
+```sh
+cube legacy profile fat --input request.json
 ```
 
 ## file.hex.inspect
@@ -40369,6 +41206,238 @@ Example:
 
 ```sh
 cube inspect sample.bin
+```
+
+## file.linked_basic.decode
+
+Parse a Commodore BASIC V2 or Applesoft program into exact line records and a listing.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "CggKALoiQSIAAAA="
+    }
+  },
+  "parameters": {
+    "load_address": 2049,
+    "profile": "applesoft"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "load_address": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    },
+    "prg_wrapper": {
+      "type": "boolean",
+      "default": false
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "commodore_v2",
+        "applesoft"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile linked-basic-decode --input request.json
+```
+
+## file.linked_basic.encode
+
+Encode Commodore BASIC V2 or Applesoft as a linked program at an explicit origin.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `text` | `text` |
+| Input | `lines` | `json` |
+| Output | `output` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "text": "10 PRINT\"A\""
+  },
+  "parameters": {
+    "prg_wrapper": true,
+    "profile": "commodore_v2"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "load_address": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    },
+    "prg_wrapper": {
+      "type": "boolean",
+      "default": false
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "commodore_v2",
+        "applesoft"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile linked-basic-encode --input request.json
+```
+
+## file.load_segments.inspect
+
+Inspect C64 PRG or Atari XEX addresses, vector fragments and overlaps.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+| Output | `payload` | `bytes` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "AQhB"
+    }
+  },
+  "parameters": {
+    "profile": "c64_prg",
+    "retain_payload": true
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    },
+    "reject_overlaps": {
+      "type": "boolean",
+      "default": false
+    },
+    "retain_payload": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "c64_prg",
+        "atari_xex"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile load-segments --input request.json
 ```
 
 ## file.mpeg_audio.inspect
@@ -40931,6 +42000,52 @@ Example:
 
 ```sh
 cube binary format tiff-inspect --text '{"inputs":{"data":{"base64":"SUkqAAgAAAABAAABAwABAAAAEAAAAAAAAAA="}},"parameters":{}}'
+```
+
+## file.tos_prg.inspect
+
+Inspect Atari GEMDOS executable segments, DRI symbols and relocation offsets.
+
+Category: `file`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "YBoAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAU51"
+    }
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Empty",
+  "type": "object",
+  "additionalProperties": false
+}
+```
+
+Example:
+
+```sh
+cube legacy profile tos-prg --input request.json
 ```
 
 ## file.webp.inspect
@@ -54104,6 +55219,286 @@ Example:
 cube number clock --time 3:00 --decode
 ```
 
+## symbol.ita2.decode
+
+Decode international ITA2 code units or packed tape with explicit initial shift.
+
+Category: `symbols`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `codes` | `json` |
+| Input | `data` | `bytes` |
+| Output | `codes` | `json` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "codes": [
+      27,
+      24,
+      31,
+      3
+    ]
+  },
+  "parameters": {}
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DecodeOptions",
+  "type": "object",
+  "properties": {
+    "initial_shift": {
+      "$ref": "#/$defs/InitialShift"
+    },
+    "packing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Packing"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "BitOrder": {
+      "description": "First extracted bit occupies bit 7 (MSB) or bit 0 (LSB) of an output byte.",
+      "type": "string",
+      "enum": [
+        "msb",
+        "lsb"
+      ]
+    },
+    "InitialShift": {
+      "type": "string",
+      "enum": [
+        "letters",
+        "figures"
+      ]
+    },
+    "Packing": {
+      "type": "object",
+      "properties": {
+        "bit_order": {
+          "$ref": "#/$defs/BitOrder"
+        },
+        "valid_bits": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "format": "uint",
+              "maximum": 327680,
+              "minimum": 0,
+              "x-cube-maximum-decimal": "18446744073709551615",
+              "x-cube-minimum-decimal": "0"
+            },
+            {
+              "type": "string",
+              "maxLength": 40,
+              "pattern": "^(0|-?[1-9][0-9]*)$",
+              "x-cube-native-integer": {
+                "format": "uint",
+                "maximum": 327680,
+                "minimum": 0,
+                "type": "integer",
+                "x-cube-maximum-decimal": "18446744073709551615",
+                "x-cube-minimum-decimal": "0"
+              }
+            }
+          ],
+          "x-cube-integer": {
+            "format": "uint",
+            "maximum": 327680,
+            "minimum": 0,
+            "type": "integer",
+            "x-cube-maximum-decimal": "18446744073709551615",
+            "x-cube-minimum-decimal": "0"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bit_order",
+        "valid_bits"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile ita2-decode --input request.json
+```
+
+## symbol.ita2.encode
+
+Encode international ITA2 text with explicit shift evidence and optional bit packing.
+
+Category: `symbols`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `text` | `text` |
+| Output | `codes` | `json` |
+| Output | `report` | `json` |
+| Output | `packed` | `bytes` |
+| Output | `valid_bits` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "text": "A9"
+  },
+  "parameters": {
+    "bit_order": "msb"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EncodeOptions",
+  "type": "object",
+  "properties": {
+    "bit_order": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BitOrder"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "initial_shift": {
+      "$ref": "#/$defs/InitialShift"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "BitOrder": {
+      "description": "First extracted bit occupies bit 7 (MSB) or bit 0 (LSB) of an output byte.",
+      "type": "string",
+      "enum": [
+        "msb",
+        "lsb"
+      ]
+    },
+    "InitialShift": {
+      "type": "string",
+      "enum": [
+        "letters",
+        "figures"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile ita2-encode --input request.json
+```
+
+## symbol.keyboard.decode
+
+Decode PS/2 Set 2 transitions or map USB HID 1.7 Keyboard/Keypad usages.
+
+Category: `symbols`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `data` | `bytes` |
+| Input | `usages` | `json` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "data": {
+      "base64": "HPAc"
+    }
+  },
+  "parameters": {
+    "profile": "ps2_set2"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "allow_unknown": {
+      "type": "boolean",
+      "default": false
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "ps2_set2",
+        "usb_hid_1_7"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile keyboard --input request.json
+```
+
 ## symbol.keypad.decode
 
 Explicit telephone or multi-tap groups; decode telephone alternatives without word guessing; <=65536 groups.
@@ -54316,6 +55711,158 @@ Example:
 
 ```sh
 cube encode morse --text 'SOS 2'
+```
+
+## symbol.punch_card.decode
+
+Validate punched masks and return the canonical card text.
+
+Category: `symbols`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `cards` | `json` |
+| Output | `cards` | `json` |
+| Output | `rows` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "cards": [
+      [
+        2304,
+        512,
+        2058
+      ]
+    ]
+  },
+  "parameters": {
+    "profile": "ibm_029"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "pad_spaces": {
+      "type": "boolean",
+      "default": false
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    },
+    "standard_width": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "ibm_029",
+        "hollerith_numeric"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile punch-card-decode --input request.json
+```
+
+## symbol.punch_card.encode
+
+Map IBM 029 or numeric Hollerith cards to exact 12-bit masks.
+
+Category: `symbols`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `cards` | `json` |
+| Output | `cards` | `json` |
+| Output | `rows` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "cards": [
+      "A0+"
+    ]
+  },
+  "parameters": {
+    "profile": "ibm_029"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "pad_spaces": {
+      "type": "boolean",
+      "default": false
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    },
+    "standard_width": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "profile"
+  ],
+  "$defs": {
+    "Profile": {
+      "type": "string",
+      "enum": [
+        "ibm_029",
+        "hollerith_numeric"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube legacy profile punch-card-encode --input request.json
 ```
 
 ## symbol.semaphore.decode

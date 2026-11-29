@@ -11,7 +11,7 @@ self.onmessage = async ({ data }) => {
       cube = await createCube(wasmUrl ? { wasm: new URL(wasmUrl) } : {});
       self.postMessage({ id, value: {
         build: cube.build, limits: cube.limits, executors: cube.executors,
-        pipelineAdapters: cube.pipelineAdapters, signalOperations: metadata.signalOperations,
+        pipelineAdapters: cube.pipelineAdapters, signalOperations: metadata.signalOperations, legacyOperations: metadata.legacyOperations,
       } });
       return;
     }

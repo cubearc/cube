@@ -23,6 +23,7 @@ mod formal;
 mod image_advanced;
 mod image_analysis;
 pub(super) mod images;
+mod legacy;
 mod linear;
 mod numbers;
 mod numeric_analysis;
@@ -76,6 +77,7 @@ const MODULES: &[(Supports, Invoke)] = &[
     (image_analysis::supports, image_analysis::execute),
     (images::supports, images::execute),
     (representation::supports, representation::execute),
+    (legacy::supports, legacy::execute),
     (linear::supports, linear::execute),
     (numbers::supports, numbers::execute),
     (reasoning::supports, reasoning::execute),
@@ -107,7 +109,13 @@ fn field<T: DeserializeOwned>(value: &Value, name: &str) -> Result<T, OperationE
     })
 }
 fn bytes(value: &Value) -> Result<Vec<u8>, OperationError> {
-    crate::encoding::base64_decode(&field::<String>(value, "base64")?).map_err(|_| {
+    let text = value.get("base64").and_then(Value::as_str).ok_or_else(|| {
+        OperationError::new(
+            ErrorCode::InvalidInput,
+            "field does not match its declared type",
+        )
+    })?;
+    crate::encoding::base64_decode(text).map_err(|_| {
         OperationError::new(ErrorCode::InvalidInput, "use canonical exact Base64 bytes")
     })
 }
@@ -289,6 +297,7 @@ pub(super) fn validate(
     budget: super::Budget,
 ) -> Result<(), OperationError> {
     let budget = crate::media::signal::profiles::bound_budget(operation, budget);
+    let budget = crate::legacy::profiles::bound_budget(operation, budget);
     prepare(operation, version, inputs, parameters, budget).map(|_| ())
 }
 pub(super) fn output_size(operation: &str, output: &Value) -> Result<usize, OperationError> {
@@ -305,6 +314,7 @@ pub(super) fn execute(
     clock: Option<super::Elapsed<'_>>,
 ) -> Result<Value, OperationError> {
     let budget = crate::media::signal::profiles::bound_budget(operation, budget);
+    let budget = crate::legacy::profiles::bound_budget(operation, budget);
     let (contract, inputs, effective) = prepare(operation, version, inputs, parameters, budget)?;
     let executor = resolve(operation).ok_or_else(|| {
         OperationError::new(

@@ -312,6 +312,7 @@ def test_operation_discovery_uses_core_metadata():
         "binary.huffman.decode",
         "binary.huffman.encode",
         "binary.ieee754.inspect",
+        "binary.instruction.decode",
         "binary.lz4.decode",
         "binary.lz4.encode",
         "binary.lz77.decode",
@@ -386,7 +387,7 @@ def test_operation_errors_preserve_exception_types_and_add_context(call, operati
 
 def test_discovery_errors_and_file_parameters_share_core_contracts():
     assert len(cube.operations()) >= 23
-    assert len(cube.operations("file")) == 17
+    assert len(cube.operations("file")) == 29
     for call, operation, parameter in [
         (lambda: cube.operations("missing"), "ops.list", "category"),
         (lambda: cube.describe_operation("missing"), "ops.describe", "id"),

@@ -434,6 +434,8 @@ const MODULES: &[Module] = &[
     formal::MODULE,
     representation::MODULE,
     bounded_formats::MODULE,
+    Module::plain(crate::legacy::profiles::OPERATIONS)
+        .with_contracts(crate::legacy::profiles::ROWS),
     Module::plain(crate::text::selection::OPERATIONS),
     Module::plain(crate::text::word::OPERATIONS),
     Module::plain(crate::text::values::OPERATIONS),

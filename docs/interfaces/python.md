@@ -351,3 +351,23 @@ and password bytes; its result is unauthenticated. See [OpenSSL legacy files](..
 `age_decrypt(data, parameters_json)` accepts the exact binaryv1/X25519 profile and
 one private caller identity. It returns bytes after complete authentication only.
 See [age files](../reference/topics/age-files.md) for boundaries and the published test identity example.
+
+
+## Historical profiles
+
+`execute_legacy_profile` takes an operation ID, named inputs and named
+parameters. Byte ports accept and return native `bytes`.
+
+```python
+from cube import execute_legacy_profile
+
+result = execute_legacy_profile(
+    "file.load_segments.inspect",
+    {"input": b"\x01\x08A"},
+    {"profile": "c64_prg", "retain_payload": True},
+)
+assert result["report"]["segments"][0]["start"] == 2049
+assert result["payload"] == b"A"
+```
+
+See [historical encodings and media](../reference/topics/legacy-media.md).

@@ -72,10 +72,12 @@ console.log('Installed package: Node '+process.version+'; all '+fixtures.length+
   await readFile(compiler);
   run(process.execPath, [compiler, '--strict', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--outDir', 'compiled-consumer', 'consumer.mts']);
   run(process.execPath, [join(directory, 'compiled-consumer/consumer.mjs')]);
-  const signalExample = join(directory, 'node_modules/@cubearc/cube/examples/signal-profiles.mts');
-  await writeFile(join(directory, 'signal-profiles.mts'), await readFile(signalExample));
-  run(process.execPath, [compiler, '--strict', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--outDir', 'compiled-consumer', 'signal-profiles.mts']);
-  run(process.execPath, [join(directory, 'compiled-consumer/signal-profiles.mjs')]);
+  for (const name of ['signal-profiles', 'legacy-profiles']) {
+    const source = join(directory, `node_modules/@cubearc/cube/examples/${name}.mts`);
+    await writeFile(join(directory, `${name}.mts`), await readFile(source));
+    run(process.execPath, [compiler, '--strict', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--outDir', 'compiled-consumer', `${name}.mts`]);
+    run(process.execPath, [join(directory, `compiled-consumer/${name}.mjs`)]);
+  }
 
   await writeFile(join(directory, 'hagelin.mts'), `
 import {createCube} from '@cubearc/cube';

@@ -53,6 +53,7 @@ export async function createWorkerCube({
   let executors;
   let limits;
   let signalOperations;
+  let legacyOperations;
 
   function stop(code = 'worker_terminated') {
     generation++;
@@ -104,6 +105,7 @@ export async function createWorkerCube({
         executors = immutable(value.executors);
         limits = immutable(value.limits);
         signalOperations = new Set(value.signalOperations);
+        legacyOperations = new Set(value.legacyOperations);
       })
       .catch(error => { stop(); throw error; })
       .finally(() => clearTimeout(deadline));
@@ -115,10 +117,12 @@ export async function createWorkerCube({
     timeout(timeoutMs);
     if (signal && (typeof signal.addEventListener !== 'function' || typeof signal.removeEventListener !== 'function')) throw new CubeError('invalid_parameter', 'Use an AbortSignal for worker termination.');
     if (signal?.aborted) throw new CubeError('not_started', 'The invocation was aborted before dispatch.');
-    if (method === 'execute' && signalOperations.has(args[0]?.operation)) {
-      // Keep caller context under the standard ceiling even for large signals.
+    const operation = method === 'execute' ? args[0]?.operation : undefined;
+    const transport = signalOperations.has(operation) ? 'signal' : legacyOperations.has(operation) ? 'legacy' : undefined;
+    if (transport) {
+      // Caller context stays under the standard ceiling for all transports.
       snapshotBudget(context);
-      const { documentBytes, documentNodes, documentDepth } = limits.signal;
+      const { documentBytes, documentNodes, documentDepth } = limits[transport];
       snapshotBudget(args, { bytes: documentBytes, nodes: documentNodes + 1, depth: documentDepth + 1 });
     } else {
       snapshotBudget({ args, context });

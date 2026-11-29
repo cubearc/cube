@@ -119,8 +119,8 @@ fn legacy_errors_keep_stable_categories_and_operation_context() {
 #[test]
 fn file_parameter_descriptors_cover_exact_types_defaults_and_limits() {
     use cube_core::operations::{self, ParameterValue as V};
-    assert_eq!(operations::catalog().len(), 684);
-    assert_eq!(operations::filtered(Some("file")).unwrap().len(), 17);
+    assert_eq!(operations::catalog().len(), 706);
+    assert_eq!(operations::filtered(Some("file")).unwrap().len(), 29);
     assert!(operations::filtered(None).is_ok());
     assert!(operations::filtered(Some("missing")).is_err());
     assert!(operations::require("missing").is_err());

@@ -3,12 +3,14 @@ use super::{discrete_transport::typed_value, file_error, image::PyImage, structu
 use cube_core::{
     encoding,
     errors::{ErrorCode, OperationError},
-    media::signal::profiles::{MAX_DOCUMENT, OPERATIONS},
+    legacy::profiles as legacy,
+    media::signal::profiles as signal,
+    operations::Descriptor,
     operations::execution::{self, Budget, InvocationError},
 };
 use pyo3::{
     prelude::*,
-    types::{PyBytes, PyDict},
+    types::{PyBytes, PyDict, PyString},
 };
 use serde_json::{Map, Value, json};
 
@@ -16,13 +18,17 @@ fn error(id: &'static str, code: ErrorCode, msg: &'static str) -> PyErr {
     file_error(OperationError::new(code, msg).operation(id))
 }
 
-fn logical_bytes(value: &Bound<'_, PyAny>, limit: usize, id: &'static str) -> PyResult<Value> {
+fn logical_bytes(
+    value: &Bound<'_, PyAny>,
+    max_encoded: usize,
+    id: &'static str,
+) -> PyResult<Value> {
     let bytes = value.cast::<PyBytes>()?.as_bytes();
-    if bytes.len().div_ceil(3) > limit / 4 {
+    if bytes.len().div_ceil(3) > max_encoded / 4 {
         return Err(error(
             id,
             ErrorCode::ResourceLimit,
-            "byte input exceeds the signal document budget",
+            "byte input exceeds the profile document budget",
         ));
     }
     Ok(json!({"base64":encoding::base64_encode(bytes)}))
@@ -59,16 +65,52 @@ pub fn execute_signal_profile(
     inputs: &Bound<'_, PyDict>,
     parameters: &Bound<'_, PyDict>,
 ) -> PyResult<Py<PyAny>> {
-    let descriptor = OPERATIONS
+    execute_profile(py, operation, inputs, parameters, Catalog::Signal)
+}
+
+/// Execute an offline historical profile using named Python values and native byte ports.
+#[pyfunction]
+pub fn execute_legacy_profile(
+    py: Python<'_>,
+    operation: &str,
+    inputs: &Bound<'_, PyDict>,
+    parameters: &Bound<'_, PyDict>,
+) -> PyResult<Py<PyAny>> {
+    execute_profile(py, operation, inputs, parameters, Catalog::Legacy)
+}
+
+enum Catalog {
+    Signal,
+    Legacy,
+}
+
+impl Catalog {
+    fn settings(&self) -> (&'static [Descriptor], usize) {
+        match self {
+            Self::Signal => (signal::OPERATIONS, signal::MAX_DOCUMENT),
+            Self::Legacy => (legacy::OPERATIONS, legacy::MAX_DOCUMENT),
+        }
+    }
+}
+
+fn execute_profile(
+    py: Python<'_>,
+    operation: &str,
+    inputs: &Bound<'_, PyDict>,
+    parameters: &Bound<'_, PyDict>,
+    catalog: Catalog,
+) -> PyResult<Py<PyAny>> {
+    let (operations, max_document) = catalog.settings();
+    let descriptor = operations
         .iter()
         .find(|descriptor| descriptor.id == operation)
-        .ok_or_else(|| pyo3::exceptions::PyValueError::new_err("unknown signal profile"))?;
+        .ok_or_else(|| pyo3::exceptions::PyValueError::new_err("unknown typed profile"))?;
     let id = descriptor.id;
     let contract = descriptor.contract().map_err(file_error)?;
     let bound = |value: Option<u64>| {
         value
-            .unwrap_or(MAX_DOCUMENT as u64)
-            .min(MAX_DOCUMENT as u64) as usize
+            .unwrap_or(max_document as u64)
+            .min(max_document as u64) as usize
     };
     let budget = Budget {
         input_bytes: bound(contract.limits.max_input_bytes),
@@ -79,7 +121,7 @@ pub fn execute_signal_profile(
         return Err(error(
             id,
             ErrorCode::InvalidInput,
-            "unexpected signal profile inputs",
+            "unexpected profile inputs",
         ));
     }
     let mut named = Map::new();
@@ -89,11 +131,28 @@ pub fn execute_signal_profile(
             .inputs
             .iter()
             .find(|port| port.name == key)
-            .ok_or_else(|| error(id, ErrorCode::InvalidInput, "unexpected signal input"))?;
+            .ok_or_else(|| error(id, ErrorCode::InvalidInput, "unexpected profile input"))?;
         let value = if port.semantic_type == "bytes" {
-            logical_bytes(&value, budget.input_bytes, id)?
+            let encoded_bound = match catalog {
+                Catalog::Signal => budget.input_bytes,
+                Catalog::Legacy => budget.input_bytes.div_ceil(3) * 4,
+            };
+            logical_bytes(&value, encoded_bound, id)?
+        } else if matches!(catalog, Catalog::Legacy) && port.semantic_type == "text" {
+            let text = value.cast::<PyString>()?.to_str()?;
+            if text.len() > budget.input_bytes {
+                return Err(error(
+                    id,
+                    ErrorCode::ResourceLimit,
+                    "text input exceeds the profile budget",
+                ));
+            }
+            json!(text)
         } else {
-            record_input(&value, budget.input_bytes, id)?
+            match catalog {
+                Catalog::Signal => record_input(&value, budget.input_bytes, id)?,
+                Catalog::Legacy => typed_value(&value, budget.input_bytes, id)?,
+            }
         };
         named.insert(key, value);
     }
@@ -103,7 +162,7 @@ pub fn execute_signal_profile(
         .map_err(|error| match error {
             InvocationError::Operation(error) => file_error(error),
             InvocationError::Code(_) => file_error(
-                OperationError::new(ErrorCode::InvalidInput, "signal profile invocation failed")
+                OperationError::new(ErrorCode::InvalidInput, "typed profile invocation failed")
                     .operation(id),
             ),
         })?;

@@ -684,6 +684,36 @@ def execute_signal_profile(
     inputs: dict[str, Any],
     parameters: dict[str, Any],
 ) -> dict[str, Any]: ...
+LegacyProfileId = Literal[
+    "binary.instruction.decode",
+    "encoding.code_page.decode",
+    "encoding.code_page.encode",
+    "encoding.retro_text.decode",
+    "encoding.retro_text.encode",
+    "file.apple_dos.inspect",
+    "file.atari_basic.inspect",
+    "file.atari_st.inspect",
+    "file.atr.inspect",
+    "file.d64.inspect",
+    "file.dos_layout.inspect",
+    "file.escp.inspect",
+    "file.fat.inspect",
+    "file.linked_basic.decode",
+    "file.linked_basic.encode",
+    "file.load_segments.inspect",
+    "file.tos_prg.inspect",
+    "symbol.ita2.decode",
+    "symbol.ita2.encode",
+    "symbol.keyboard.decode",
+    "symbol.punch_card.decode",
+    "symbol.punch_card.encode",
+]
+
+def execute_legacy_profile(
+    operation: LegacyProfileId,
+    inputs: dict[str, Any],
+    parameters: dict[str, Any],
+) -> dict[str, Any]: ...
 def image_pairs(
     images: list[Image],
     operation: str,

@@ -41,8 +41,8 @@ needed after a tag was attempted, commit the fix and advance the CLI version.
 If an installation check fails after publication, use the workflow log to
 isolate the failing channel and rerun the relevant jobs. If the current stable
 release is already public, dispatch **Cube CLI distribution** on main with
-that tag in the `release` input to resume the tap, signed APT and lifecycle
-jobs using the existing assets.
+that tag in the `release` input. This queues the same protected channel run
+as a tag build and uses the existing assets.
 
 ## Channel permissions
 

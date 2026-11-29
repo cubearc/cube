@@ -1,6 +1,7 @@
 name: Cube CLI distribution
 run-name: >-
-  ${{ inputs.release != '' && format('Resume {0}', inputs.release)
+  ${{ inputs.run_channels && format('Publish channels for {0}', inputs.release)
+      || inputs.release != '' && format('Resume {0}', inputs.release)
       || github.ref_type == 'tag' && format('Publish {0}', github.ref_name)
       || 'Qualify CLI packages' }}
 
@@ -11,6 +12,10 @@ on:
         description: Existing stable release to resume across Homebrew and APT
         type: string
         required: false
+      run_channels:
+        description: Run the protected channel jobs for an existing public release
+        type: boolean
+        default: false
   push:
     tags: ['v[0-9]*']
 
@@ -187,7 +192,9 @@ jobs:
   schedule-channels:
     name: Queue distribution channels on main
     needs: publish
-    if: ${{ !cancelled() && github.ref_type == 'tag' && needs.publish.result == 'success' }}
+    if: >-
+      ${{ !cancelled() && needs.publish.result == 'success'
+          && (github.ref_type == 'tag' || (github.ref == 'refs/heads/main' && !inputs.run_channels)) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -199,14 +206,15 @@ jobs:
       - name: Dispatch the public channel lifecycle
         run: |
           gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/dispatches" \
-            -f ref=main -f "inputs[release]=$RELEASE_TAG" -F return_run_details=true \
+            -H 'X-GitHub-Api-Version: 2026-03-10' \
+            -f ref=main -f "inputs[release]=$RELEASE_TAG" -f 'inputs[run_channels]=true' -F return_run_details=true \
             --jq '"Public channel workflow: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY"
 
   homebrew:
     name: Update the Homebrew tap from public release assets
     runs-on: ubuntu-24.04
     needs: publish
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.publish.result == 'success' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.run_channels && needs.publish.result == 'success' }}
     env:
       RELEASE_TAG: ${{ needs.publish.outputs.tag }}
     steps:
@@ -230,7 +238,7 @@ jobs:
     name: Sign the APT index for publicly released .deb files
     runs-on: ubuntu-24.04
     needs: publish
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.publish.result == 'success' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.run_channels && needs.publish.result == 'success' }}
     env:
       RELEASE_TAG: ${{ needs.publish.outputs.tag }}
       PREVIOUS_TAG: ${{ needs.publish.outputs.previous }}

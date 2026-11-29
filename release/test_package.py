@@ -2,6 +2,8 @@
 
 import contextlib
 import io
+import os
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -53,6 +55,26 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(
             archives["x86_64-unknown-linux-gnu"],
             "cube-0.18.0-x86_64-unknown-linux-gnu.tar.gz",
+        )
+
+    @unittest.skipUnless(os.name == "nt", "requires Windows PowerShell host")
+    def test_windows_lifecycle_script_parses_before_build(self):
+        script = Path(__file__).with_name("windows.ps1").resolve()
+        parser = (
+            "[System.Management.Automation.Language.Parser]::ParseFile("
+            "$env:CUBE_LIFECYCLE_TEST, [ref]$null, [ref]$parseErrors) | Out-Null; "
+            "if ($parseErrors) { $parseErrors | Out-String | Write-Error; exit 1 }"
+        )
+        subprocess.run(
+            [
+                "pwsh",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "$parseErrors = $null; " + parser,
+            ],
+            env={**os.environ, "CUBE_LIFECYCLE_TEST": str(script)},
+            check=True,
         )
 
     def test_manifest_rejects_missing_changed_and_unexpected_files(self):

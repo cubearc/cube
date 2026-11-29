@@ -98,7 +98,7 @@ try {
         (Get-Command cube.exe -ErrorAction SilentlyContinue)) {
         throw 'Uninstall left Cube files, a PATH entry or a stale binary'
     }
-    Write-Host "Verified Cube $Version: portable ZIP, unsigned policy, MSI install, new shell and removal."
+    Write-Host "Verified Cube $Version. Validated portable ZIP, unsigned policy, MSI install, new shell and removal."
     if ($PreviousVersion) { Write-Host "Verified MSI upgrade $PreviousVersion to $Version." }
 } finally {
     Remove-Item $scratch -Recurse -Force

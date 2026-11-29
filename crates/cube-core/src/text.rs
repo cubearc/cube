@@ -13,6 +13,7 @@ pub mod profiles;
 pub mod representation;
 pub mod selection;
 pub mod statistics;
+pub mod transcode;
 pub mod transform;
 pub mod traversal;
 pub mod unicode;

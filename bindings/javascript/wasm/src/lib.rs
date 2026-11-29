@@ -1,5 +1,6 @@
 //! Thin ABI qualification over actual Core APIs; algorithms remain in Core.
 use cube_core::{
+    encoding::conversion::{self, profiles as conversion_profiles},
     errors::{ErrorCode, OperationError},
     games::profiles as games,
     legacy::profiles as legacy,
@@ -48,6 +49,13 @@ pub fn uses_game_limits(operation: &str) -> bool {
 }
 
 #[wasm_bindgen]
+pub fn uses_conversion_limits(operation: &str) -> bool {
+    conversion_profiles::OPERATIONS
+        .iter()
+        .any(|entry| entry.id == operation)
+}
+
+#[wasm_bindgen]
 pub fn runtime_limits_json() -> String {
     let direct = budget();
     serde_json::json!({
@@ -77,6 +85,11 @@ pub fn runtime_limits_json() -> String {
             "inputBytes": games::MAX_DOCUMENT, "outputBytes": games::MAX_OUTPUT,
             "documentBytes": games::MAX_DOCUMENT, "documentDepth": DIRECT_DOCUMENT_DEPTH,
             "documentNodes": PROTOCOL_DOCUMENT_NODES,
+        },
+        "conversion": {
+            "inputBytes": conversion::MAX_BYTES, "outputBytes": conversion_profiles::MAX_OUTPUT,
+            "documentBytes": conversion_profiles::MAX_DOCUMENT, "documentDepth": DIRECT_DOCUMENT_DEPTH,
+            "documentNodes": DIRECT_DOCUMENT_NODES,
         },
         "recipe": {
             "documentBytes": pipeline::json::MAX_DOCUMENT_BYTES, "documentDepth": pipeline::json::MAX_DEPTH,
@@ -184,12 +197,19 @@ pub fn execute_game_json(document: &str) -> Result<String, String> {
     invoke_document(document, Transport::Game)
 }
 
+/// Bounded conversion calls may expand output beyond the default byte ceiling.
+#[wasm_bindgen]
+pub fn execute_conversion_json(document: &str) -> Result<String, String> {
+    invoke_document(document, Transport::Conversion)
+}
+
 enum Transport {
     Direct,
     Signal,
     Legacy,
     Protocol,
     Game,
+    Conversion,
 }
 
 fn invoke_document(document: &str, transport: Transport) -> Result<String, String> {
@@ -201,6 +221,15 @@ fn invoke_document(document: &str, transport: Transport) -> Result<String, Strin
             execution::Budget {
                 input_bytes: SIGNAL_DOCUMENT_BYTES,
                 output_bytes: profiles::MAX_DOCUMENT,
+                ..budget()
+            },
+        ),
+        Transport::Conversion => (
+            conversion_profiles::MAX_DOCUMENT,
+            DIRECT_DOCUMENT_NODES,
+            execution::Budget {
+                input_bytes: conversion::MAX_BYTES + 4096,
+                output_bytes: conversion_profiles::MAX_OUTPUT,
                 ..budget()
             },
         ),
@@ -251,6 +280,7 @@ fn invoke_document(document: &str, transport: Transport) -> Result<String, Strin
         Transport::Legacy => uses_legacy_limits(&request.operation),
         Transport::Protocol => uses_protocol_limits(&request.operation),
         Transport::Game => uses_game_limits(&request.operation),
+        Transport::Conversion => uses_conversion_limits(&request.operation),
     };
     if !compatible {
         return Err(execution_error(execution::Failure("unsupported_operation")));

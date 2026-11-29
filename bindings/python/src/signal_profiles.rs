@@ -1,7 +1,7 @@
 //! Native bindings for the offline signal profile catalog.
 use super::{discrete_transport::typed_value, file_error, image::PyImage, structured};
 use cube_core::{
-    encoding,
+    encoding::{self, conversion::profiles as conversion},
     errors::{ErrorCode, OperationError},
     games::profiles as games,
     legacy::profiles as legacy,
@@ -103,11 +103,23 @@ pub fn execute_game_profile(
     execute_profile(py, operation, inputs, parameters, Catalog::Game)
 }
 
+/// Execute the same named byte and text conversions as the installed Core.
+#[pyfunction]
+pub fn execute_conversion(
+    py: Python<'_>,
+    operation: &str,
+    inputs: &Bound<'_, PyDict>,
+    parameters: &Bound<'_, PyDict>,
+) -> PyResult<Py<PyAny>> {
+    execute_profile(py, operation, inputs, parameters, Catalog::Conversion)
+}
+
 enum Catalog {
     Signal,
     Legacy,
     Protocol,
     Game,
+    Conversion,
 }
 
 impl Catalog {
@@ -117,6 +129,7 @@ impl Catalog {
             Self::Legacy => (legacy::OPERATIONS, legacy::MAX_DOCUMENT),
             Self::Protocol => (protocol::OPERATIONS, protocol::MAX_DOCUMENT),
             Self::Game => (games::OPERATIONS, games::MAX_DOCUMENT),
+            Self::Conversion => (conversion::OPERATIONS, conversion::MAX_DOCUMENT),
         }
     }
 }
@@ -163,7 +176,7 @@ fn execute_profile(
         let value = if port.semantic_type == "bytes" {
             let encoded_bound = match catalog {
                 Catalog::Signal => budget.input_bytes,
-                Catalog::Legacy | Catalog::Protocol | Catalog::Game => {
+                Catalog::Legacy | Catalog::Protocol | Catalog::Game | Catalog::Conversion => {
                     budget.input_bytes.div_ceil(3) * 4
                 }
             };
@@ -182,7 +195,7 @@ fn execute_profile(
             match catalog {
                 Catalog::Signal => record_input(&value, budget.input_bytes, id)?,
                 Catalog::Legacy => typed_value(&value, budget.input_bytes, id)?,
-                Catalog::Protocol | Catalog::Game => {
+                Catalog::Protocol | Catalog::Game | Catalog::Conversion => {
                     cube_core::operations::contracts::canonical_value(typed_value(
                         &value,
                         budget.input_bytes,

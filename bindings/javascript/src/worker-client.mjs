@@ -56,6 +56,7 @@ export async function createWorkerCube({
   let legacyOperations;
   let protocolOperations;
   let gameOperations;
+  let conversionOperations;
 
   function stop(code = 'worker_terminated') {
     generation++;
@@ -110,6 +111,7 @@ export async function createWorkerCube({
         legacyOperations = new Set(value.legacyOperations);
         protocolOperations = new Set(value.protocolOperations);
         gameOperations = new Set(value.gameOperations);
+        conversionOperations = new Set(value.conversionOperations);
       })
       .catch(error => { stop(); throw error; })
       .finally(() => clearTimeout(deadline));
@@ -122,7 +124,7 @@ export async function createWorkerCube({
     if (signal && (typeof signal.addEventListener !== 'function' || typeof signal.removeEventListener !== 'function')) throw new CubeError('invalid_parameter', 'Use an AbortSignal for worker termination.');
     if (signal?.aborted) throw new CubeError('not_started', 'The invocation was aborted before dispatch.');
     const operation = method === 'execute' ? args[0]?.operation : undefined;
-    const transport = signalOperations.has(operation) ? 'signal' : legacyOperations.has(operation) ? 'legacy' : protocolOperations.has(operation) ? 'protocol' : gameOperations.has(operation) ? 'game' : undefined;
+    const transport = signalOperations.has(operation) ? 'signal' : legacyOperations.has(operation) ? 'legacy' : protocolOperations.has(operation) ? 'protocol' : gameOperations.has(operation) ? 'game' : conversionOperations.has(operation) ? 'conversion' : undefined;
     if (transport) {
       // Caller context stays under the standard ceiling for all transports.
       snapshotBudget(context);

@@ -10,6 +10,11 @@ from cube import _native
 # Compatibility fixture for existing IDs and their actual SDK entry points.
 # This is test evidence, never a runtime catalog or execution registry.
 SDK_BINDINGS = {
+    "encoding.representation.bytes_to_bytes": "execute_conversion",
+    "encoding.representation.bytes_to_text": "execute_conversion",
+    "encoding.representation.text_to_bytes": "execute_conversion",
+    "encoding.representation.text_to_text": "execute_conversion",
+    "text.charset.transcode": "execute_conversion",
     "game.cards.shuffle": "execute_game_profile",
     "game.chess.apply": "execute_game_profile",
     "game.chess.fen.format": "execute_game_profile",

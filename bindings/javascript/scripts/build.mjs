@@ -73,7 +73,8 @@ const signalOperations = executors.filter(({ operation }) => wasm.uses_signal_li
 const legacyOperations = executors.filter(({ operation }) => wasm.uses_legacy_limits(operation)).map(({ operation }) => operation);
 const protocolOperations = executors.filter(({ operation }) => wasm.uses_protocol_limits(operation)).map(({ operation }) => operation);
 const gameOperations = executors.filter(({ operation }) => wasm.uses_game_limits(operation)).map(({ operation }) => operation);
-const metadataJson=JSON.stringify({formatVersion:1,sourceSha256:build.sourceSha256,wasmSha256:build.wasmSha256,catalogSha256:build.catalogSha256,catalogJson:snapshot.json,contracts:snapshot.contracts,executors,signalOperations,legacyOperations,protocolOperations,gameOperations});
+const conversionOperations = executors.filter(({ operation }) => wasm.uses_conversion_limits(operation)).map(({ operation }) => operation);
+const metadataJson=JSON.stringify({formatVersion:1,sourceSha256:build.sourceSha256,wasmSha256:build.wasmSha256,catalogSha256:build.catalogSha256,catalogJson:snapshot.json,contracts:snapshot.contracts,executors,signalOperations,legacyOperations,protocolOperations,gameOperations,conversionOperations});
 build.metadataSha256=sha256(metadataJson);
 await writeFile(join(packageRoot,'dist/runtime-metadata.mjs'),`// Generated from this exact Wasm artifact; never edit.\nexport const metadata = ${metadataJson};\n`);
 await writeFile(join(packageRoot,'dist/build-info.mjs'),`export const build = ${JSON.stringify(build)};\n`);

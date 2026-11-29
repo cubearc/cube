@@ -12,6 +12,7 @@ self.onmessage = async ({ data }) => {
       self.postMessage({ id, value: {
         build: cube.build, limits: cube.limits, executors: cube.executors,
         pipelineAdapters: cube.pipelineAdapters, signalOperations: metadata.signalOperations, legacyOperations: metadata.legacyOperations, protocolOperations: metadata.protocolOperations, gameOperations: metadata.gameOperations,
+        conversionOperations: metadata.conversionOperations,
       } });
       return;
     }

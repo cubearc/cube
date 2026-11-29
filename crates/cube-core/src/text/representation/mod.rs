@@ -73,7 +73,7 @@ pub enum ByteOrder {
     Be,
 }
 impl ByteOrder {
-    fn pack(self, word: u16) -> [u8; 2] {
+    pub(super) fn pack(self, word: u16) -> [u8; 2] {
         match self {
             Self::Le => word.to_le_bytes(),
             Self::Be => word.to_be_bytes(),
@@ -164,20 +164,41 @@ pub fn utf16_decode(data: &[u8], settings: Utf16Settings) -> Result<String, Oper
         _ => 0,
     };
     let mut output = String::with_capacity(data.len().min(MAX_UTF16));
-    let words = data[start..]
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .map(|word| settings.byte_order.unpack(*word));
     let mut byte_offset = start;
-    for scalar in char::decode_utf16(words) {
-        let scalar =
-            scalar.map_err(|_| invalid(UTF16_DECODE, byte_offset, "unpaired UTF-16 surrogate"))?;
+    while byte_offset < data.len() {
+        let (scalar, width) = utf16_scalar(&data[byte_offset..], settings.byte_order);
+        let scalar = scalar
+            .ok_or_else(|| invalid(UTF16_DECODE, byte_offset, "unpaired UTF-16 surrogate"))?;
         check(output.len() + scalar.len_utf8(), MAX_UTF16, UTF16_DECODE)?;
-        byte_offset += scalar.len_utf16() * 2;
+        byte_offset += width;
         output.push(scalar);
     }
     Ok(output)
+}
+
+/// Decode one scalar or one malformed UTF-16 subpart from nonempty input.
+pub(super) fn utf16_scalar(input: &[u8], order: ByteOrder) -> (Option<char>, usize) {
+    let Some(first) = input.first_chunk::<2>() else {
+        return (None, 1);
+    };
+    let word = order.unpack(*first);
+    if let Some(scalar) = char::from_u32(u32::from(word)) {
+        return (Some(scalar), 2);
+    }
+    if (0xd800..=0xdbff).contains(&word)
+        && let Some(second) = input[2..].first_chunk::<2>()
+    {
+        let second = order.unpack(*second);
+        if (0xdc00..=0xdfff).contains(&second) {
+            return (
+                char::decode_utf16([word, second])
+                    .next()
+                    .and_then(Result::ok),
+                4,
+            );
+        }
+    }
+    (None, 2)
 }
 
 impl Utf16Settings {

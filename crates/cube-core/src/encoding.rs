@@ -17,6 +17,7 @@ use crate::Error;
 pub mod base58check;
 pub mod byte_text;
 pub mod code_page;
+pub mod conversion;
 mod execution;
 pub mod ita2;
 pub mod rfc4648;

@@ -495,3 +495,15 @@ void gameCount;
 
 // @ts-expect-error Legal replay requires an explicit move sequence.
 cube.execute({operation: 'game.chess.apply', version: 1, inputs: {fen: '7k/8/8/8/8/8/8/K7 w - - 0 1'}});
+
+const unicodeBytes: Uint8Array = cube.execute({
+  operation: 'text.charset.transcode', version: 1,
+  inputs: {input: Uint8Array.of(0xc3, 0xa9)},
+  parameters: {from: 'utf8', to: 'iso8859_1'},
+}).output;
+const decimalTokens: string = cube.execute({
+  operation: 'encoding.representation.bytes_to_text', version: 1,
+  inputs: {input: unicodeBytes},
+  parameters: {from: 'raw', to: 'decimal'},
+}).output;
+void decimalTokens;

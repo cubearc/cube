@@ -49,7 +49,8 @@ function execute(request) {
   const transport = wasm.uses_signal_limits(operation) ? 'signal'
     : wasm.uses_legacy_limits(operation) ? 'legacy'
     : wasm.uses_protocol_limits(operation) ? 'protocol'
-    : wasm.uses_game_limits(operation) ? 'game' : 'direct';
+    : wasm.uses_game_limits(operation) ? 'game'
+    : wasm.uses_conversion_limits(operation) ? 'conversion' : 'direct';
   const bounds = runtimeLimits()[transport];
   const [encode, decode, invoke] = {
     direct: [wasm.encode_base64, wasm.decode_base64, wasm.execute_json],
@@ -57,6 +58,7 @@ function execute(request) {
     legacy: [wasm.encode_legacy_base64, wasm.decode_legacy_base64, wasm.execute_legacy_json],
     protocol: [wasm.encode_protocol_base64, wasm.decode_protocol_base64, wasm.execute_protocol_json],
     game: [wasm.encode_base64, wasm.decode_base64, wasm.execute_game_json],
+    conversion: [wasm.encode_signal_base64, wasm.decode_signal_base64, wasm.execute_conversion_json],
   }[transport];
   const contract = operationContract(operation);
   const wireInputs = Object.fromEntries(Object.entries(inputs).map(([name, value]) => {

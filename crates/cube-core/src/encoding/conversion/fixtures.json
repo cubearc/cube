@@ -1,0 +1,228 @@
+{
+  "encoding.representation.bytes_to_bytes": {
+    "inputs": {
+      "input": {
+        "base64": "AEH/"
+      }
+    },
+    "parameters": {
+      "from": "raw",
+      "to": "raw"
+    },
+    "outputs": {
+      "output": {
+        "base64": "AEH/"
+      },
+      "report": {
+        "from": "raw",
+        "to": "raw",
+        "preset": "strict",
+        "source": {
+          "whitespace": "reject",
+          "padding": "forbid",
+          "allow_hex_prefix": false,
+          "lowercase_base32": false,
+          "crockford_aliases": false,
+          "crockford_hyphens": false,
+          "separator": "space",
+          "allow_decimal_leading_zeros": false
+        },
+        "target": {
+          "padding": "omit",
+          "hex_case": "lower",
+          "separator": "space"
+        },
+        "input_bytes": 3,
+        "decoded_bytes": 3,
+        "output_bytes": 3,
+        "normalization": {
+          "total": 0,
+          "truncated": false,
+          "events": []
+        }
+      }
+    }
+  },
+  "encoding.representation.bytes_to_text": {
+    "inputs": {
+      "input": {
+        "base64": "AEH/"
+      }
+    },
+    "parameters": {
+      "from": "raw",
+      "to": "decimal"
+    },
+    "outputs": {
+      "output": "0 65 255",
+      "report": {
+        "from": "raw",
+        "to": "decimal",
+        "preset": "strict",
+        "source": {
+          "whitespace": "reject",
+          "padding": "forbid",
+          "allow_hex_prefix": false,
+          "lowercase_base32": false,
+          "crockford_aliases": false,
+          "crockford_hyphens": false,
+          "separator": "space",
+          "allow_decimal_leading_zeros": false
+        },
+        "target": {
+          "padding": "omit",
+          "hex_case": "lower",
+          "separator": "space"
+        },
+        "input_bytes": 3,
+        "decoded_bytes": 3,
+        "output_bytes": 8,
+        "normalization": {
+          "total": 0,
+          "truncated": false,
+          "events": []
+        }
+      }
+    }
+  },
+  "encoding.representation.text_to_bytes": {
+    "inputs": {
+      "input": "010ZY"
+    },
+    "parameters": {
+      "from": "crockford_base32_bytes",
+      "to": "raw"
+    },
+    "outputs": {
+      "output": {
+        "base64": "AEH/"
+      },
+      "report": {
+        "from": "crockford_base32_bytes",
+        "to": "raw",
+        "preset": "strict",
+        "source": {
+          "whitespace": "reject",
+          "padding": "forbid",
+          "allow_hex_prefix": false,
+          "lowercase_base32": false,
+          "crockford_aliases": false,
+          "crockford_hyphens": false,
+          "separator": "space",
+          "allow_decimal_leading_zeros": false
+        },
+        "target": {
+          "padding": "omit",
+          "hex_case": "lower",
+          "separator": "space"
+        },
+        "input_bytes": 5,
+        "decoded_bytes": 3,
+        "output_bytes": 3,
+        "normalization": {
+          "total": 0,
+          "truncated": false,
+          "events": []
+        }
+      }
+    }
+  },
+  "encoding.representation.text_to_text": {
+    "inputs": {
+      "input": " \tZm8\r"
+    },
+    "parameters": {
+      "from": "base64",
+      "to": "hex",
+      "preset": "relaxed",
+      "target": {
+        "hex_case": "upper"
+      }
+    },
+    "outputs": {
+      "output": "666F",
+      "report": {
+        "from": "base64",
+        "to": "hex",
+        "preset": "relaxed",
+        "source": {
+          "whitespace": "ignore_ascii",
+          "padding": "allow_missing",
+          "allow_hex_prefix": false,
+          "lowercase_base32": false,
+          "crockford_aliases": false,
+          "crockford_hyphens": false,
+          "separator": "space",
+          "allow_decimal_leading_zeros": false
+        },
+        "target": {
+          "padding": "omit",
+          "hex_case": "upper",
+          "separator": "space"
+        },
+        "input_bytes": 6,
+        "decoded_bytes": 2,
+        "output_bytes": 4,
+        "normalization": {
+          "total": 4,
+          "truncated": false,
+          "events": [
+            {
+              "kind": "whitespace",
+              "offset": 0,
+              "count": 1
+            },
+            {
+              "kind": "whitespace",
+              "offset": 1,
+              "count": 1
+            },
+            {
+              "kind": "whitespace",
+              "offset": 5,
+              "count": 1
+            },
+            {
+              "kind": "padding",
+              "offset": 6,
+              "count": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "text.charset.transcode": {
+    "inputs": {
+      "input": {
+        "base64": "w6k="
+      }
+    },
+    "parameters": {
+      "from": "utf8",
+      "to": "iso8859_1"
+    },
+    "outputs": {
+      "output": {
+        "base64": "6Q=="
+      },
+      "report": {
+        "from": "utf8",
+        "to": "iso8859_1",
+        "source_bom": "preserve",
+        "target_bom": "omit",
+        "decode_errors": "strict",
+        "encode_errors": "strict",
+        "consumed_bom": false,
+        "emitted_bom": false,
+        "input_bytes": 2,
+        "output_bytes": 1,
+        "decode_losses": 0,
+        "encode_losses": 0,
+        "lossy": false,
+        "truncated": false,
+        "diagnostics": []
+      }
+    }
+  }
+}

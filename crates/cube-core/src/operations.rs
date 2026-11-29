@@ -449,6 +449,7 @@ const MODULES: &[Module] = &[
         crate::games::profiles::ANNOTATIONS,
     )
     .with_contracts(crate::games::profiles::CONTRACTS),
+    crate::encoding::conversion::profiles::MODULE,
     Module::plain(crate::text::selection::OPERATIONS),
     Module::plain(crate::text::word::OPERATIONS),
     Module::plain(crate::text::values::OPERATIONS),

@@ -102,6 +102,8 @@ fn position_list(
 }
 #[derive(Subcommand)]
 pub(crate) enum TextCommand {
+    /// Change the charset of byte input while preserving characters
+    Transcode(crate::conversioncmd::Transcode),
     /// Run an explicit structured text or phonetic profile from an exact JSON request
     Profile(ProfileArgs),
     /// Strict ASCII text and bytes
@@ -255,6 +257,7 @@ pub(crate) fn run(
     capture: Option<&crate::capture::Target>,
 ) -> Result<(), Box<dyn Error>> {
     let result = match command {
+        TextCommand::Transcode(args) => return crate::conversioncmd::transcode(args, output),
         TextCommand::Profile(args) => return profile(args, output),
         TextCommand::Ascii { command } => return ascii(command, output),
         TextCommand::Utf16 { command } => return utf16(command, output),

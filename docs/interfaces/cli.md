@@ -162,3 +162,7 @@ Use the operation's help and contract for exact flags, defaults and ceilings.
 [Resource limits](../concepts/resource-limits.md) explains units and reservations;
 [complete and partial results](../concepts/results.md) explains how to interpret
 budget errors and incomplete reports. Each operation defines its own policy.
+
+## Convert representations and charsets
+
+The `convert` and `text transcode` commands select explicit [formats and charsets](../reference/topics/representation-conversion.md). Use `--json` for named output and diagnostics. Raw stdout keeps the exact bytes.

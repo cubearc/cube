@@ -1,5 +1,5 @@
 //! Byte-oriented radix encodings and the RFC 3986 component profile.
-mod base85;
+pub(super) mod base85;
 mod base92;
 mod catalog;
 
@@ -123,8 +123,8 @@ impl Profile {
         let id = self.id(false);
         check(text.len(), self.text_limit(), id)?;
         let value = match self {
-            Self::Binary => parse_tokens(text, 8, 2, id)?,
-            Self::Octal => parse_tokens(text, 3, 8, id)?,
+            Self::Binary => parse_tokens(text, super::conversion::tokens::Kind::Binary, id)?,
+            Self::Octal => parse_tokens(text, super::conversion::tokens::Kind::Octal, id)?,
             Self::Base36 => magnitude_decode(text, GMP36, id)?,
             Self::Base62 => magnitude_decode(text, GMP62, id)?,
             Self::Ascii85 | Self::Ascii85Bare => {
@@ -167,42 +167,28 @@ fn invalid(id: &'static str, offset: usize, detail: &str) -> OperationError {
 }
 
 fn tokens(data: &[u8], profile: Profile) -> String {
-    let mut text = String::with_capacity(profile.max_encoded(data.len()));
-    for (i, byte) in data.iter().enumerate() {
-        if i != 0 {
-            text.push(' ');
-        }
-        if matches!(profile, Profile::Binary) {
-            write!(text, "{byte:08b}").expect("infallible string formatting");
-        } else {
-            write!(text, "{byte:03o}").expect("infallible string formatting");
-        }
-    }
-    text
+    use super::conversion::tokens::{Kind, Separator, encode};
+    let kind = if matches!(profile, Profile::Binary) {
+        Kind::Binary
+    } else {
+        Kind::Octal
+    };
+    encode(data, kind, Separator::Space)
 }
 
 fn parse_tokens(
     text: &str,
-    width: usize,
-    radix: u32,
+    kind: super::conversion::tokens::Kind,
     id: &'static str,
 ) -> Result<Vec<u8>, OperationError> {
-    if text.is_empty() {
-        return Ok(Vec::new());
-    }
-    let mut output = Vec::with_capacity((text.len() / (width + 1) + 1).min(MAX_BYTES));
-    let mut offset = 0;
-    for token in text.split(' ') {
-        let value = if token.len() == width && token.bytes().all(|byte| byte.is_ascii_digit()) {
-            u8::from_str_radix(token, radix).ok()
-        } else {
-            None
-        };
-        output
-            .push(value.ok_or_else(|| invalid(id, offset, "expected one fixed-width byte token"))?);
-        offset += width + 1;
-    }
-    Ok(output)
+    use super::conversion::tokens::{Separator, decode};
+    decode(text, kind, Separator::Space, false, MAX_BYTES).map_err(|error| {
+        invalid(
+            id,
+            error.offset.unwrap_or(0) as usize,
+            "expected one fixed-width byte token",
+        )
+    })
 }
 
 fn magnitude_encode(data: &[u8], alphabet: &[u8]) -> String {

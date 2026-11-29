@@ -2,13 +2,27 @@
 use super::{MAX_BYTES, invalid};
 use crate::errors::{ErrorCode, OperationError};
 
-fn digits(mut word: u32) -> [u8; 5] {
-    let mut digits = [b'!'; 5];
+const ASCII85: [u8; 85] = {
+    let mut alphabet = [0; 85];
+    let mut digit = 0;
+    while digit < alphabet.len() {
+        alphabet[digit] = b'!' + digit as u8;
+        digit += 1;
+    }
+    alphabet
+};
+
+pub(in crate::encoding) fn encode_group(mut word: u32, alphabet: &[u8; 85]) -> [u8; 5] {
+    let mut digits = [0; 5];
     for byte in digits.iter_mut().rev() {
-        *byte += (word % 85) as u8;
+        *byte = alphabet[(word % 85) as usize];
         word /= 85;
     }
     digits
+}
+
+fn digits(word: u32) -> [u8; 5] {
+    encode_group(word, &ASCII85)
 }
 
 pub(super) fn encode(data: &[u8], framed: bool) -> String {

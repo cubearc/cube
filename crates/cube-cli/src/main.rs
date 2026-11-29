@@ -13,6 +13,7 @@ mod capture;
 mod combinatoricscmd;
 mod composecmd;
 mod constantcmd;
+mod conversioncmd;
 mod digitalcmd;
 mod esolangcmd;
 mod filecmd;
@@ -94,6 +95,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Convert explicitly selected byte or text representations
+    Convert(conversioncmd::Convert),
     /// Compose explicitly ordered text or byte operands with bounded Core operations
     Compose {
         #[command(subcommand)]
@@ -1258,6 +1261,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         Command::Recipe { command } => recipecmd::run(command, &mut output)?,
         Command::Legacy { command } => legacycmd::run(command, &mut output)?,
         Command::Protocol { command } => protocolcmd::run(command, &mut output)?,
+        Command::Convert(args) => conversioncmd::convert(args, &mut output)?,
         Command::Game { command } => gamecmd::run(command, &mut output)?,
         Command::Audio { command } => audiocmd::run(command, &mut output)?,
         Command::Number {

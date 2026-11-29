@@ -3316,3 +3316,17 @@ def execute_game_profile(
 ) -> dict[str, Any]:
     """Run a bounded offline game profile with named inputs and results."""
     ...
+
+def execute_conversion(
+    operation: Literal[
+        "encoding.representation.bytes_to_bytes",
+        "encoding.representation.bytes_to_text",
+        "encoding.representation.text_to_bytes",
+        "encoding.representation.text_to_text",
+        "text.charset.transcode",
+    ],
+    inputs: dict[str, object],
+    parameters: dict[str, object],
+) -> dict[str, object]:
+    """Convert using the installed Core and return typed output and evidence."""
+    ...

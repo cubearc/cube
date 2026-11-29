@@ -384,3 +384,20 @@ examples, batch encodings and exact Unix counts.
 Use `execute_game_profile(operation, inputs, parameters)` with named Python
 containers. Reported nonogram counts use built-in integers at every supported
 precision. [Game formats and combinatorial operations](../reference/topics/game-formats.md)
+
+## Convert representations and charsets
+
+Call `execute_conversion` with the operation ID, named inputs, and explicit settings. Byte ports use Python `bytes`, and text ports use `str`.
+
+```python
+from cube import execute_conversion
+
+result = execute_conversion(
+    "text.charset.transcode",
+    {"input": "é".encode("utf-8")},
+    {"from": "utf8", "to": "iso8859_1"},
+)
+assert result["output"] == bytes.fromhex("e9")
+```
+
+[Representation and charset rules](../reference/topics/representation-conversion.md)

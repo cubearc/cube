@@ -314,3 +314,7 @@ See [offline protocols](../reference/topics/offline-protocols.md).
 The packaged `examples/game-profiles.mts` applies a UCI move and inspects
 legal replies. Game profiles use the version 1 named `execute` API in Node,
 browsers and workers. [Game formats and combinatorial operations](../reference/topics/game-formats.md)
+
+## Convert representations and charsets
+
+Use `execute` with the explicit representation or charset contract. Byte ports accept and return `Uint8Array`. The packaged [conversion.mts example](../../bindings/javascript/examples/conversion.mts) shows a text-to-text conversion and byte transcoding. [Representation and charset rules](../reference/topics/representation-conversion.md)

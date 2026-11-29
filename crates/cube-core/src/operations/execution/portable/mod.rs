@@ -18,6 +18,7 @@ mod audio;
 mod blockchain;
 mod bounded_formats;
 
+mod conversion;
 mod files;
 mod formal;
 mod games;
@@ -82,6 +83,7 @@ const MODULES: &[(Supports, Invoke)] = &[
     (legacy::supports, legacy::execute),
     (protocol::supports, protocol::execute),
     (games::supports, games::execute),
+    (conversion::supports, conversion::execute),
     (linear::supports, linear::execute),
     (numbers::supports, numbers::execute),
     (reasoning::supports, reasoning::execute),
@@ -265,6 +267,7 @@ fn prepare(
 ) -> Result<(contracts::Contract, Value, Value), OperationError> {
     let contract = contract(operation, version)?;
     crate::ciphers::mechanical::preflight(operation, inputs)?;
+    crate::encoding::conversion::profiles::preflight(operation, inputs)?;
     contract.validate_inputs(inputs)?;
     let effective = effective(&contract, parameters, budget)?;
     let bytes = port_bytes(
@@ -304,6 +307,7 @@ pub(super) fn validate(
     let budget = crate::legacy::profiles::bound_budget(operation, budget);
     let budget = crate::protocol::profiles::bound_budget(operation, budget);
     let budget = crate::games::profiles::bound_budget(operation, budget);
+    let budget = crate::encoding::conversion::profiles::bound_budget(operation, budget);
     prepare(operation, version, inputs, parameters, budget).map(|_| ())
 }
 pub(super) fn output_size(operation: &str, output: &Value) -> Result<usize, OperationError> {
@@ -323,6 +327,7 @@ pub(super) fn execute(
     let budget = crate::legacy::profiles::bound_budget(operation, budget);
     let budget = crate::protocol::profiles::bound_budget(operation, budget);
     let budget = crate::games::profiles::bound_budget(operation, budget);
+    let budget = crate::encoding::conversion::profiles::bound_budget(operation, budget);
     let (contract, inputs, effective) = prepare(operation, version, inputs, parameters, budget)?;
     let executor = resolve(operation).ok_or_else(|| {
         OperationError::new(

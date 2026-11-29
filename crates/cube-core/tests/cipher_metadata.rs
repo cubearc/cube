@@ -103,6 +103,7 @@ fn owning_declarations_cover_the_measured_crypto_and_puzzle_scope() {
                 | "web.http_fields.parse"
         ) || [
             "text.timestamp.",
+            "text.charset.",
             "text.uuid.",
             "text.ulid.",
             "text.ascii.",
@@ -161,8 +162,8 @@ fn owning_declarations_cover_the_measured_crypto_and_puzzle_scope() {
             }
         }
     }
-    assert_eq!(annotated, 502);
-    assert_eq!(ids.len(), 743);
+    assert_eq!(annotated, 507);
+    assert_eq!(ids.len(), 748);
     assert_eq!(cube_core::pipeline::supported_adapters().len(), 123);
 }
 #[test]

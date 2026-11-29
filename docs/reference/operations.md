@@ -40531,6 +40531,1014 @@ Example:
 cube protocol profile quoted-printable-encode --input request.json
 ```
 
+## encoding.representation.bytes_to_bytes
+
+Validate and preserve exact raw bytes.
+
+Category: `encoding`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `output` | `bytes` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "AEH/"
+    }
+  },
+  "parameters": {
+    "from": "raw",
+    "to": "raw"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "from": {
+      "$ref": "#/$defs/Format"
+    },
+    "max_work": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "preset": {
+      "$ref": "#/$defs/Preset",
+      "default": "strict"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceOptions"
+    },
+    "target": {
+      "$ref": "#/$defs/TargetOptions"
+    },
+    "to": {
+      "$ref": "#/$defs/Format"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "from",
+    "to"
+  ],
+  "$defs": {
+    "Format": {
+      "type": "string",
+      "enum": [
+        "raw",
+        "ascii",
+        "utf8",
+        "hex",
+        "binary",
+        "octal",
+        "decimal",
+        "decimal_fixed",
+        "base32",
+        "base32hex",
+        "base64",
+        "base64url",
+        "base58",
+        "ascii85",
+        "ascii85_bare",
+        "z85",
+        "base85_rfc1924_blocks",
+        "crockford_base32_bytes"
+      ]
+    },
+    "HexCase": {
+      "type": "string",
+      "enum": [
+        "lower",
+        "upper"
+      ]
+    },
+    "InputPadding": {
+      "type": "string",
+      "enum": [
+        "require",
+        "allow_missing",
+        "forbid"
+      ]
+    },
+    "OutputPadding": {
+      "type": "string",
+      "enum": [
+        "include",
+        "omit"
+      ]
+    },
+    "Preset": {
+      "type": "string",
+      "enum": [
+        "strict",
+        "relaxed"
+      ]
+    },
+    "Separator": {
+      "type": "string",
+      "enum": [
+        "space",
+        "comma",
+        "colon",
+        "compact"
+      ]
+    },
+    "SourceOptions": {
+      "type": "object",
+      "properties": {
+        "allow_decimal_leading_zeros": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "allow_hex_prefix": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "crockford_aliases": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "crockford_hyphens": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lowercase_base32": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InputPadding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "separator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Separator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "whitespace": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Whitespace"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TargetOptions": {
+      "type": "object",
+      "properties": {
+        "hex_case": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HexCase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OutputPadding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "separator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Separator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Whitespace": {
+      "type": "string",
+      "enum": [
+        "reject",
+        "ignore_ascii"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube convert --from raw --to raw --input data.bin --output copy.bin
+```
+
+## encoding.representation.bytes_to_text
+
+Render raw bytes in an explicit text representation.
+
+Category: `encoding`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `output` | `text` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "AEH/"
+    }
+  },
+  "parameters": {
+    "from": "raw",
+    "to": "decimal"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "from": {
+      "$ref": "#/$defs/Format"
+    },
+    "max_work": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "preset": {
+      "$ref": "#/$defs/Preset",
+      "default": "strict"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceOptions"
+    },
+    "target": {
+      "$ref": "#/$defs/TargetOptions"
+    },
+    "to": {
+      "$ref": "#/$defs/Format"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "from",
+    "to"
+  ],
+  "$defs": {
+    "Format": {
+      "type": "string",
+      "enum": [
+        "raw",
+        "ascii",
+        "utf8",
+        "hex",
+        "binary",
+        "octal",
+        "decimal",
+        "decimal_fixed",
+        "base32",
+        "base32hex",
+        "base64",
+        "base64url",
+        "base58",
+        "ascii85",
+        "ascii85_bare",
+        "z85",
+        "base85_rfc1924_blocks",
+        "crockford_base32_bytes"
+      ]
+    },
+    "HexCase": {
+      "type": "string",
+      "enum": [
+        "lower",
+        "upper"
+      ]
+    },
+    "InputPadding": {
+      "type": "string",
+      "enum": [
+        "require",
+        "allow_missing",
+        "forbid"
+      ]
+    },
+    "OutputPadding": {
+      "type": "string",
+      "enum": [
+        "include",
+        "omit"
+      ]
+    },
+    "Preset": {
+      "type": "string",
+      "enum": [
+        "strict",
+        "relaxed"
+      ]
+    },
+    "Separator": {
+      "type": "string",
+      "enum": [
+        "space",
+        "comma",
+        "colon",
+        "compact"
+      ]
+    },
+    "SourceOptions": {
+      "type": "object",
+      "properties": {
+        "allow_decimal_leading_zeros": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "allow_hex_prefix": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "crockford_aliases": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "crockford_hyphens": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lowercase_base32": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InputPadding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "separator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Separator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "whitespace": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Whitespace"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TargetOptions": {
+      "type": "object",
+      "properties": {
+        "hex_case": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HexCase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OutputPadding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "separator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Separator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Whitespace": {
+      "type": "string",
+      "enum": [
+        "reject",
+        "ignore_ascii"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube convert --from raw --to decimal --input data.bin
+```
+
+## encoding.representation.text_to_bytes
+
+Decode one specified representation to raw bytes.
+
+Category: `encoding`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `text` |
+| Output | `output` | `bytes` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": "010ZY"
+  },
+  "parameters": {
+    "from": "crockford_base32_bytes",
+    "to": "raw"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "from": {
+      "$ref": "#/$defs/Format"
+    },
+    "max_work": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "preset": {
+      "$ref": "#/$defs/Preset",
+      "default": "strict"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceOptions"
+    },
+    "target": {
+      "$ref": "#/$defs/TargetOptions"
+    },
+    "to": {
+      "$ref": "#/$defs/Format"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "from",
+    "to"
+  ],
+  "$defs": {
+    "Format": {
+      "type": "string",
+      "enum": [
+        "raw",
+        "ascii",
+        "utf8",
+        "hex",
+        "binary",
+        "octal",
+        "decimal",
+        "decimal_fixed",
+        "base32",
+        "base32hex",
+        "base64",
+        "base64url",
+        "base58",
+        "ascii85",
+        "ascii85_bare",
+        "z85",
+        "base85_rfc1924_blocks",
+        "crockford_base32_bytes"
+      ]
+    },
+    "HexCase": {
+      "type": "string",
+      "enum": [
+        "lower",
+        "upper"
+      ]
+    },
+    "InputPadding": {
+      "type": "string",
+      "enum": [
+        "require",
+        "allow_missing",
+        "forbid"
+      ]
+    },
+    "OutputPadding": {
+      "type": "string",
+      "enum": [
+        "include",
+        "omit"
+      ]
+    },
+    "Preset": {
+      "type": "string",
+      "enum": [
+        "strict",
+        "relaxed"
+      ]
+    },
+    "Separator": {
+      "type": "string",
+      "enum": [
+        "space",
+        "comma",
+        "colon",
+        "compact"
+      ]
+    },
+    "SourceOptions": {
+      "type": "object",
+      "properties": {
+        "allow_decimal_leading_zeros": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "allow_hex_prefix": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "crockford_aliases": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "crockford_hyphens": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lowercase_base32": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InputPadding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "separator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Separator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "whitespace": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Whitespace"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TargetOptions": {
+      "type": "object",
+      "properties": {
+        "hex_case": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HexCase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OutputPadding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "separator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Separator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Whitespace": {
+      "type": "string",
+      "enum": [
+        "reject",
+        "ignore_ascii"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube convert --from hex --to raw --text 00ff --output data.bin
+```
+
+## encoding.representation.text_to_text
+
+Convert two specified text representations through exact bytes.
+
+Category: `encoding`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `text` |
+| Output | `output` | `text` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": " \tZm8\r"
+  },
+  "parameters": {
+    "from": "base64",
+    "preset": "relaxed",
+    "target": {
+      "hex_case": "upper"
+    },
+    "to": "hex"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "from": {
+      "$ref": "#/$defs/Format"
+    },
+    "max_work": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "preset": {
+      "$ref": "#/$defs/Preset",
+      "default": "strict"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceOptions"
+    },
+    "target": {
+      "$ref": "#/$defs/TargetOptions"
+    },
+    "to": {
+      "$ref": "#/$defs/Format"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "from",
+    "to"
+  ],
+  "$defs": {
+    "Format": {
+      "type": "string",
+      "enum": [
+        "raw",
+        "ascii",
+        "utf8",
+        "hex",
+        "binary",
+        "octal",
+        "decimal",
+        "decimal_fixed",
+        "base32",
+        "base32hex",
+        "base64",
+        "base64url",
+        "base58",
+        "ascii85",
+        "ascii85_bare",
+        "z85",
+        "base85_rfc1924_blocks",
+        "crockford_base32_bytes"
+      ]
+    },
+    "HexCase": {
+      "type": "string",
+      "enum": [
+        "lower",
+        "upper"
+      ]
+    },
+    "InputPadding": {
+      "type": "string",
+      "enum": [
+        "require",
+        "allow_missing",
+        "forbid"
+      ]
+    },
+    "OutputPadding": {
+      "type": "string",
+      "enum": [
+        "include",
+        "omit"
+      ]
+    },
+    "Preset": {
+      "type": "string",
+      "enum": [
+        "strict",
+        "relaxed"
+      ]
+    },
+    "Separator": {
+      "type": "string",
+      "enum": [
+        "space",
+        "comma",
+        "colon",
+        "compact"
+      ]
+    },
+    "SourceOptions": {
+      "type": "object",
+      "properties": {
+        "allow_decimal_leading_zeros": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "allow_hex_prefix": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "crockford_aliases": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "crockford_hyphens": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lowercase_base32": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InputPadding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "separator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Separator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "whitespace": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Whitespace"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TargetOptions": {
+      "type": "object",
+      "properties": {
+        "hex_case": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HexCase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OutputPadding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "separator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Separator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Whitespace": {
+      "type": "string",
+      "enum": [
+        "reject",
+        "ignore_ascii"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube convert --from base64 --to hex --text AP8=
+```
+
 ## encoding.retro_text.decode
 
 Decode PETSCII, ATASCII or Apple II monitor bytes with mode and high-bit evidence.
@@ -58681,6 +59689,135 @@ Example:
 
 ```sh
 cube text profile beider-morse --text '{"name":"Santos","name_type":"sephardic","rule_type":"exact","language":{"mode":"explicit","languages":["portuguese"]}}'
+```
+
+## text.charset.transcode
+
+Change the charset of text bytes using explicit BOM and loss policies.
+
+Category: `text`. Contract: 1. Pipeline adapter: none (direct API).
+
+Play execution: check availability and constraints in the installed native runtime's operation catalog. Direct API or pipeline support alone does not authorize a Play call.
+
+| Direction | Port | Semantic type |
+| --- | --- | --- |
+| Input | `input` | `bytes` |
+| Output | `output` | `bytes` |
+| Output | `report` | `json` |
+
+Full named schemas, error/limit and privacy policy: [canonical catalog](../../contracts/v1/catalog.json). Real-result example: [synthetic conformance matrix](../../crates/cube-core/src/operations/contracts/conformance.json).
+
+Typed example (validated by the complete conformance matrix):
+
+```json
+{
+  "inputs": {
+    "input": {
+      "base64": "w6k="
+    }
+  },
+  "parameters": {
+    "from": "utf8",
+    "to": "iso8859_1"
+  }
+}
+```
+
+
+Parameters:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Options",
+  "type": "object",
+  "properties": {
+    "decode_errors": {
+      "$ref": "#/$defs/LossPolicy",
+      "default": "strict"
+    },
+    "encode_errors": {
+      "$ref": "#/$defs/LossPolicy",
+      "default": "strict"
+    },
+    "from": {
+      "$ref": "#/$defs/Charset"
+    },
+    "source_bom": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SourceBom"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target_bom": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TargetBom"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "to": {
+      "$ref": "#/$defs/Charset"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "from",
+    "to"
+  ],
+  "$defs": {
+    "Charset": {
+      "type": "string",
+      "enum": [
+        "ascii",
+        "utf8",
+        "utf16_le",
+        "utf16_be",
+        "utf32_le",
+        "utf32_be",
+        "iso8859_1",
+        "windows1252"
+      ]
+    },
+    "LossPolicy": {
+      "type": "string",
+      "enum": [
+        "strict",
+        "replace",
+        "ignore"
+      ]
+    },
+    "SourceBom": {
+      "type": "string",
+      "enum": [
+        "preserve",
+        "strip",
+        "require",
+        "forbid"
+      ]
+    },
+    "TargetBom": {
+      "type": "string",
+      "enum": [
+        "omit",
+        "emit"
+      ]
+    }
+  }
+}
+```
+
+Example:
+
+```sh
+cube text transcode --from utf8 --to iso8859_1 --text 'é' --output latin1.bin
 ```
 
 ## text.class.map

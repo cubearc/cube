@@ -42,6 +42,7 @@
     - [Operation contracts](reference/operations.md)
     - [Lab capture format](reference/lab-captures.md)
     - [Encoding and decoding](reference/topics/encoding-and-decoding.md)
+    - [Convert byte representations and character sets](reference/topics/representation-conversion.md)
     - [Position-aware transformations](reference/topics/position-aware-transformations.md)
     - [Classical ciphers](reference/topics/classical-ciphers.md)
     - [Classical cryptanalysis](reference/topics/cryptanalysis.md)

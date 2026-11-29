@@ -98,7 +98,12 @@ fn owning_declarations_cover_the_measured_crypto_and_puzzle_scope() {
                 | "file.executable.inspect"
                 | "file.mpeg_audio.inspect"
                 | "file.ogg.inspect"
+                | "web.uri.parse"
+                | "web.http_fields.parse"
         ) || [
+            "text.timestamp.",
+            "text.uuid.",
+            "text.ulid.",
             "text.ascii.",
             "text.utf16.",
             "text.html_entity.",
@@ -155,9 +160,9 @@ fn owning_declarations_cover_the_measured_crypto_and_puzzle_scope() {
             }
         }
     }
-    assert_eq!(annotated, 465);
-    assert_eq!(ids.len(), 706);
-    assert_eq!(cube_core::pipeline::supported_adapters().len(), 114);
+    assert_eq!(annotated, 492);
+    assert_eq!(ids.len(), 733);
+    assert_eq!(cube_core::pipeline::supported_adapters().len(), 123);
 }
 #[test]
 fn aliases_security_variants_and_surface_limits_are_precise() {

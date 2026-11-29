@@ -100,6 +100,7 @@
     - [Compose operations](reference/topics/compose-operations.md)
     - [Investigation profiles and records](reference/topics/investigation-profiles-and-records.md)
     - [Video container metadata](reference/topics/video-container-metadata.md)
+    - [Offline protocols and web formats](reference/topics/offline-protocols.md)
     - [Offline web artifacts](reference/topics/offline-web-artifacts.md)
     - [Puzzle ciphers and symbolic mappings](reference/topics/puzzle-ciphers-and-symbolic-mappings.md)
     - [Custom numeric alphabets](reference/topics/custom-numeric-alphabets.md)

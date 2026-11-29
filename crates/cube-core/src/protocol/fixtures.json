@@ -1,0 +1,642 @@
+{
+  "encoding.mime_base64.encode": {
+    "inputs": {
+      "input": {
+        "base64": "TWFu"
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "base64": "VFdGdQ=="
+      }
+    }
+  },
+  "encoding.mime_base64.decode": {
+    "inputs": {
+      "input": {
+        "base64": "VCBXDQpGCXU="
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "base64": "TWFu"
+      }
+    }
+  },
+  "encoding.quoted_printable.encode": {
+    "inputs": {
+      "input": {
+        "base64": "YSANCmIJ"
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "base64": "YT0yMA0KYj0wOQ=="
+      }
+    }
+  },
+  "encoding.quoted_printable.decode": {
+    "inputs": {
+      "input": {
+        "base64": "PTBEPTBBPTAw"
+      }
+    },
+    "parameters": {
+      "mode": "binary"
+    },
+    "outputs": {
+      "output": {
+        "base64": "DQoA"
+      }
+    }
+  },
+  "binary.slip.encode": {
+    "inputs": {
+      "input": {
+        "base64": "wNs="
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "base64": "29zb3cA="
+      }
+    }
+  },
+  "binary.slip.decode": {
+    "inputs": {
+      "input": {
+        "base64": "29zAAA=="
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "base64": "wA=="
+      },
+      "consumed": 3
+    }
+  },
+  "binary.cobs.encode": {
+    "inputs": {
+      "input": {
+        "base64": "EQAi"
+      }
+    },
+    "parameters": {
+      "delimited": true
+    },
+    "outputs": {
+      "output": {
+        "base64": "AhECIgA="
+      }
+    }
+  },
+  "binary.cobs.decode": {
+    "inputs": {
+      "input": {
+        "base64": "AhECIgA="
+      }
+    },
+    "parameters": {
+      "delimited": true
+    },
+    "outputs": {
+      "output": {
+        "base64": "EQAi"
+      }
+    }
+  },
+  "binary.ppp.encode": {
+    "inputs": {
+      "input": {
+        "base64": "fn3/"
+      }
+    },
+    "parameters": {
+      "framing": {
+        "transport": {
+          "profile": "octets"
+        }
+      },
+      "protocol": 33
+    },
+    "outputs": {
+      "output": {
+        "base64": "fv99I30gIX1efV3/R0J+"
+      },
+      "valid_bits": 120
+    }
+  },
+  "binary.ppp.decode": {
+    "inputs": {
+      "input": {
+        "base64": "fv99I30gIX1efV3/R0J+"
+      }
+    },
+    "parameters": {
+      "transport": {
+        "profile": "octets"
+      }
+    },
+    "outputs": {
+      "frames": [
+        {
+          "start": 0,
+          "end": 15,
+          "protocol": 33,
+          "address_control_compressed": false,
+          "protocol_compressed": false,
+          "fcs16": 16967,
+          "payload": [
+            126,
+            125,
+            255
+          ]
+        }
+      ]
+    }
+  },
+  "encoding.punycode.encode": {
+    "inputs": {
+      "input": "bücher"
+    },
+    "parameters": {
+      "prefix": true
+    },
+    "outputs": {
+      "output": "xn--bcher-kva"
+    }
+  },
+  "encoding.punycode.decode": {
+    "inputs": {
+      "input": "Bcher-kva"
+    },
+    "parameters": {},
+    "outputs": {
+      "output": "Bücher"
+    }
+  },
+  "web.uri.parse": {
+    "inputs": {
+      "input": "HTTP://user@[::1]:99999/a/./b/%7e?q#x"
+    },
+    "parameters": {
+      "profile": "rfc3986"
+    },
+    "outputs": {
+      "report": {
+        "original": "HTTP://user@[::1]:99999/a/./b/%7e?q#x",
+        "scheme": "HTTP",
+        "authority": "user@[::1]:99999",
+        "host": "[::1]",
+        "port": "99999",
+        "path": "/a/./b/%7e",
+        "query": "q",
+        "fragment": "x",
+        "canonical": "http://user@[::1]:99999/a/b/~?q#x",
+        "validation_warnings": []
+      }
+    }
+  },
+  "web.http_fields.parse": {
+    "inputs": {
+      "input": {
+        "base64": "WDogCf8gDQp4OnR3bw0KDQo="
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "report": {
+        "consumed": 17,
+        "fields": [
+          {
+            "start": 0,
+            "end": 8,
+            "name": "X",
+            "raw": [
+              32,
+              9,
+              255,
+              32
+            ],
+            "value": [
+              255
+            ]
+          },
+          {
+            "start": 8,
+            "end": 15,
+            "name": "x",
+            "raw": [
+              116,
+              119,
+              111
+            ],
+            "value": [
+              116,
+              119,
+              111
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "text.timestamp.parse": {
+    "inputs": {
+      "items": [
+        "1969-12-31T23:59:59.999999999Z",
+        "2024-02-29T12:03:04-00:00"
+      ]
+    },
+    "parameters": {},
+    "outputs": {
+      "reports": [
+        {
+          "original": "1969-12-31T23:59:59.999999999Z",
+          "offset": "Z",
+          "offset_minutes": 0,
+          "unix_seconds": -1,
+          "nanoseconds": 999999999,
+          "canonical": "1969-12-31T23:59:59.999999999Z"
+        },
+        {
+          "original": "2024-02-29T12:03:04-00:00",
+          "offset": "-00:00",
+          "offset_minutes": null,
+          "unix_seconds": null,
+          "nanoseconds": 0,
+          "canonical": null
+        }
+      ]
+    }
+  },
+  "text.timestamp.from_unix": {
+    "inputs": {
+      "items": [
+        "-9223372036854775808"
+      ]
+    },
+    "parameters": {
+      "unit": "nanoseconds"
+    },
+    "outputs": {
+      "reports": [
+        {
+          "original": null,
+          "offset": null,
+          "offset_minutes": 0,
+          "unix_seconds": -9223372037,
+          "nanoseconds": 145224192,
+          "canonical": "1677-09-21T00:12:43.145224192Z"
+        }
+      ]
+    }
+  },
+  "text.timestamp.to_unix": {
+    "inputs": {
+      "items": [
+        "1677-09-21T00:12:43.145224192Z"
+      ]
+    },
+    "parameters": {
+      "unit": "nanoseconds"
+    },
+    "outputs": {
+      "values": [
+        "-9223372036854775808"
+      ]
+    }
+  },
+  "text.uuid.parse": {
+    "inputs": {
+      "items": [
+        "F81D4FAE-7DEC-11D0-A765-00A0C91E6BF6"
+      ]
+    },
+    "parameters": {},
+    "outputs": {
+      "reports": [
+        {
+          "text": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
+          "bytes": [
+            248,
+            29,
+            79,
+            174,
+            125,
+            236,
+            17,
+            208,
+            167,
+            101,
+            0,
+            160,
+            201,
+            30,
+            107,
+            246
+          ],
+          "version": 1,
+          "variant": "rfc9562"
+        }
+      ]
+    }
+  },
+  "text.uuid.format": {
+    "inputs": {
+      "items": [
+        [
+          248,
+          29,
+          79,
+          174,
+          125,
+          236,
+          17,
+          208,
+          167,
+          101,
+          0,
+          160,
+          201,
+          30,
+          107,
+          246
+        ]
+      ]
+    },
+    "parameters": {},
+    "outputs": {
+      "reports": [
+        {
+          "text": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
+          "bytes": [
+            248,
+            29,
+            79,
+            174,
+            125,
+            236,
+            17,
+            208,
+            167,
+            101,
+            0,
+            160,
+            201,
+            30,
+            107,
+            246
+          ],
+          "version": 1,
+          "variant": "rfc9562"
+        }
+      ]
+    }
+  },
+  "text.ulid.parse": {
+    "inputs": {
+      "items": [
+        "01arz3ndektsv4rrffq69g5fav"
+      ]
+    },
+    "parameters": {},
+    "outputs": {
+      "reports": [
+        {
+          "text": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "bytes": [
+            1,
+            86,
+            62,
+            58,
+            181,
+            211,
+            214,
+            118,
+            76,
+            97,
+            239,
+            185,
+            147,
+            2,
+            189,
+            91
+          ],
+          "timestamp_ms": 1469922850259,
+          "randomness": [
+            214,
+            118,
+            76,
+            97,
+            239,
+            185,
+            147,
+            2,
+            189,
+            91
+          ]
+        }
+      ]
+    }
+  },
+  "text.ulid.format": {
+    "inputs": {
+      "items": [
+        [
+          1,
+          86,
+          62,
+          58,
+          181,
+          211,
+          214,
+          118,
+          76,
+          97,
+          239,
+          185,
+          147,
+          2,
+          189,
+          91
+        ]
+      ]
+    },
+    "parameters": {},
+    "outputs": {
+      "reports": [
+        {
+          "text": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "bytes": [
+            1,
+            86,
+            62,
+            58,
+            181,
+            211,
+            214,
+            118,
+            76,
+            97,
+            239,
+            185,
+            147,
+            2,
+            189,
+            91
+          ],
+          "timestamp_ms": 1469922850259,
+          "randomness": [
+            214,
+            118,
+            76,
+            97,
+            239,
+            185,
+            147,
+            2,
+            189,
+            91
+          ]
+        }
+      ]
+    }
+  },
+  "encoding.gsm7.encode": {
+    "inputs": {
+      "input": "^€"
+    },
+    "parameters": {},
+    "outputs": {
+      "output": {
+        "base64": "GxQbZQ=="
+      }
+    }
+  },
+  "encoding.gsm7.decode": {
+    "inputs": {
+      "input": {
+        "base64": "GxQbZQ=="
+      }
+    },
+    "parameters": {},
+    "outputs": {
+      "output": "^€"
+    }
+  },
+  "encoding.gsm7.pack": {
+    "inputs": {
+      "input": {
+        "base64": "aGVsbG9oZWxsbw=="
+      }
+    },
+    "parameters": {
+      "count": 10
+    },
+    "outputs": {
+      "output": {
+        "base64": "6DKb/UaX2ew3"
+      }
+    }
+  },
+  "encoding.gsm7.unpack": {
+    "inputs": {
+      "input": {
+        "base64": "6DKb/UaX2ew3"
+      }
+    },
+    "parameters": {
+      "count": 10
+    },
+    "outputs": {
+      "output": {
+        "base64": "aGVsbG9oZWxsbw=="
+      }
+    }
+  },
+  "binary.sms.decode": {
+    "inputs": {
+      "input": {
+        "base64": "ABEAC5FkBygVU/gAAKoK6DKb/UaX2ew3"
+      }
+    },
+    "parameters": {
+      "smsc_present": true
+    },
+    "outputs": {
+      "reports": [
+        {
+          "smsc": null,
+          "tpdu": {
+            "kind": "submit",
+            "first_octet": 17,
+            "reference": 0,
+            "validity": {
+              "format": "relative",
+              "code": 170
+            }
+          },
+          "address": {
+            "type_of_address": 145,
+            "value": "46708251358"
+          },
+          "pid": 0,
+          "dcs": 0,
+          "header": null,
+          "user_data": {
+            "kind": "gsm7",
+            "text": "hellohello"
+          }
+        }
+      ]
+    }
+  },
+  "binary.sms.encode": {
+    "inputs": {
+      "messages": [
+        {
+          "smsc": null,
+          "tpdu": {
+            "kind": "submit",
+            "first_octet": 17,
+            "reference": 0,
+            "validity": {
+              "format": "relative",
+              "code": 170
+            }
+          },
+          "address": {
+            "type_of_address": 145,
+            "value": "46708251358"
+          },
+          "pid": 0,
+          "dcs": 0,
+          "header": null,
+          "user_data": {
+            "kind": "gsm7",
+            "text": "hellohello"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "smsc_present": true
+    },
+    "outputs": {
+      "pdus": [
+        {
+          "base64": "ABEAC5FkBygVU/gAAKoK6DKb/UaX2ew3"
+        }
+      ],
+      "output": {
+        "base64": "ABEAC5FkBygVU/gAAKoK6DKb/UaX2ew3"
+      }
+    }
+  }
+}

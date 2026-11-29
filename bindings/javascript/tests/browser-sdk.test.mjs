@@ -85,8 +85,19 @@ test('browser SDK verifies static assets and dedicated workers terminate and res
       operation: 'file.dos_layout.inspect', version: 1, inputs: {input: mzBytes},
       parameters: {profile: 'mz'},
     });
+    const protocolRequest = {
+      operation: 'encoding.mime_base64.encode', version: 1,
+      inputs: { input: new Uint8Array(1 << 20) },
+    };
+    const protocol = await worker.execute(protocolRequest);
+    const sameProtocolOutput = cube.execute(protocolRequest).output;
+    const protocolSummary = {
+      workerLength: protocol.value.output.length,
+      directLength: sameProtocolOutput.length,
+      leading: Array.from(protocol.value.output.subarray(74, 79)),
+    };
     worker.terminate();
-    return { frame, legacy: legacy.value.report, largeContext, largeOtherOperation, missing, direct: Array.from(direct.output), encoded, stopped, busy,
+    return { frame, protocolSummary, legacy: legacy.value.report, largeContext, largeOtherOperation, missing, direct: Array.from(direct.output), encoded, stopped, busy,
       decoded: Array.from(decoded.value.output), firstGeneration: encoded.generation, nextGeneration: decoded.generation,
       original: Array.from(original), adapterIds: worker.pipelineAdapters.map(row => row.operation).sort(), sourceDirty: worker.build.sourceDirty };
   });
@@ -100,6 +111,11 @@ test('browser SDK verifies static assets and dedicated workers terminate and res
   assert.deepEqual(result.decoded, [0, 255, 128, 1]);
   assert.deepEqual(result.original, [1, 1, 1, 1]);
   assert.deepEqual(result.adapterIds, expectedAdapters);
+  const base64Length = Math.ceil((1 << 20) / 3) * 4;
+  const wireLength = base64Length + 2 * (Math.ceil(base64Length / 76) - 1);
+  assert.deepEqual(result.protocolSummary, {
+    workerLength: wireLength, directLength: wireLength, leading: [65, 65, 13, 10, 65],
+  });
   assert.equal(result.legacy.kind, 'mz');
   assert.deepEqual(result.legacy.load_image, {offset: 32, length: 4});
   assert.equal(result.legacy.trailing_length, (3 << 20) - 36);

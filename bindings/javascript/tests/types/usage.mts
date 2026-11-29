@@ -468,3 +468,21 @@ const fftReal: number = cube.execute({
 void [midiBytesConsumed, fftReal];
 // @ts-expect-error MIDI byte ports require a Uint8Array.
 cube.execute({operation: 'midi.vlq.decode', version: 1, inputs: {input: 'g2A='}});
+
+const cobsWire: Uint8Array = cube.execute({
+  operation: 'binary.cobs.encode', version: 1,
+  inputs: { input: Uint8Array.of(0) }, parameters: { delimited: true },
+}).output;
+void cobsWire;
+
+const unixCounts: readonly (string | number)[] = cube.execute({
+  operation: 'text.timestamp.to_unix', version: 1,
+  inputs: { items: ['2026-11-29T00:00:00Z'] }, parameters: { unit: 'nanoseconds' },
+}).values;
+void unixCounts;
+
+// @ts-expect-error URL processing requires a named grammar.
+cube.execute({ operation: 'web.uri.parse', version: 1, inputs: { input: 'https://example.org/' } });
+
+// @ts-expect-error SMS parsing requires an explicit SMSC prefix policy.
+cube.execute({ operation: 'binary.sms.decode', version: 1, inputs: { input: Uint8Array.of(0) } });

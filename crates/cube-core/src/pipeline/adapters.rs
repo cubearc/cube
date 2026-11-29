@@ -33,6 +33,7 @@ pub(super) enum Action {
     A1z26Decode,
     Base32Hex(bool),
     PackBits(bool),
+    Protocol,
     Base64Url(bool),
     NoncryptoHash,
     Base32Encode,
@@ -81,6 +82,51 @@ pub(super) struct Adapter {
     pub action: Action,
 }
 pub(super) const ADAPTERS: &[Adapter] = &[
+    Adapter {
+        id: "encoding.mime_base64.encode",
+        version: 1,
+        action: Action::Protocol,
+    },
+    Adapter {
+        id: "encoding.mime_base64.decode",
+        version: 1,
+        action: Action::Protocol,
+    },
+    Adapter {
+        id: "encoding.quoted_printable.encode",
+        version: 1,
+        action: Action::Protocol,
+    },
+    Adapter {
+        id: "encoding.quoted_printable.decode",
+        version: 1,
+        action: Action::Protocol,
+    },
+    Adapter {
+        id: "binary.slip.encode",
+        version: 1,
+        action: Action::Protocol,
+    },
+    Adapter {
+        id: "binary.cobs.encode",
+        version: 1,
+        action: Action::Protocol,
+    },
+    Adapter {
+        id: "binary.cobs.decode",
+        version: 1,
+        action: Action::Protocol,
+    },
+    Adapter {
+        id: "encoding.punycode.encode",
+        version: 1,
+        action: Action::Protocol,
+    },
+    Adapter {
+        id: "encoding.punycode.decode",
+        version: 1,
+        action: Action::Protocol,
+    },
     Adapter {
         id: crate::operations::bounded_formats::PACKBITS_ENCODE,
         version: 1,
@@ -654,6 +700,7 @@ pub(super) const ADAPTERS: &[Adapter] = &[
 ];
 #[derive(Clone, Debug)]
 pub(super) enum Arguments {
+    Protocol(serde_json::Value),
     PackBitsExpected(Option<usize>),
     NoncryptoHash(crate::hashing::fingerprints::Options),
     Base64Url(crate::encoding::rfc4648::Base64Url),
@@ -755,6 +802,10 @@ pub(super) fn prepare(step: &Step) -> Result<Prepared, Error> {
         _ => Err(invalid("required integer parameter is missing or invalid").parameter(name)),
     };
     let arguments = match adapter.action {
+        Action::Protocol => Arguments::Protocol(
+            serde_json::to_value(&step.parameters)
+                .map_err(|_| invalid("invalid protocol parameters"))?,
+        ),
         Action::Base64Url(_) => {
             use crate::encoding::rfc4648::{Base64Url, Padding};
             let padding = match step.parameters.get("padding") {

@@ -20,3 +20,10 @@ cargo doc -p cube-core --no-deps --open
 Rustdoc owns public signatures, types and their examples. Use the
 [operation reference](../reference/operations.md) for cross-interface contracts,
 and [Contributing](../../CONTRIBUTING.md) for extension and verification.
+
+## Offline protocols
+
+The `cube_core::protocol` module exposes byte framing, transfer encodings,
+web parsing, timestamps, identifiers and GSM/SMS using regular Rust types.
+See [offline protocols](../reference/topics/offline-protocols.md) for the
+selected specifications and wire representations.

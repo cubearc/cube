@@ -3257,3 +3257,41 @@ def inspect_tiff(data: bytes) -> dict[str, Any]: ...
 def inspect_executable(data: bytes) -> dict[str, Any]: ...
 def inspect_mpeg_audio(data: bytes) -> dict[str, Any]: ...
 def inspect_ogg(data: bytes) -> dict[str, Any]: ...
+
+ProtocolProfileId = Literal[
+    "binary.cobs.decode",
+    "binary.cobs.encode",
+    "binary.ppp.decode",
+    "binary.ppp.encode",
+    "binary.slip.decode",
+    "binary.slip.encode",
+    "binary.sms.decode",
+    "binary.sms.encode",
+    "encoding.gsm7.decode",
+    "encoding.gsm7.encode",
+    "encoding.gsm7.pack",
+    "encoding.gsm7.unpack",
+    "encoding.mime_base64.decode",
+    "encoding.mime_base64.encode",
+    "encoding.punycode.decode",
+    "encoding.punycode.encode",
+    "encoding.quoted_printable.decode",
+    "encoding.quoted_printable.encode",
+    "text.timestamp.from_unix",
+    "text.timestamp.parse",
+    "text.timestamp.to_unix",
+    "text.ulid.format",
+    "text.ulid.parse",
+    "text.uuid.format",
+    "text.uuid.parse",
+    "web.http_fields.parse",
+    "web.uri.parse",
+]
+
+def execute_protocol_profile(
+    operation: ProtocolProfileId,
+    inputs: dict[str, Any],
+    parameters: dict[str, Any],
+) -> dict[str, Any]:
+    """Run an offline Core protocol profile with native bytes for byte ports."""
+    ...

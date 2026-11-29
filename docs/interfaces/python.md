@@ -371,3 +371,10 @@ assert result["payload"] == b"A"
 ```
 
 See [historical encodings and media](../reference/topics/legacy-media.md).
+
+## Offline protocols
+
+Use `execute_protocol_profile(operation, inputs, parameters)` with Python
+`bytes` for top-level byte ports and ordinary containers for records. See the
+[offline protocols reference](../reference/topics/offline-protocols.md) for
+examples, batch encodings and exact Unix counts.

@@ -5,6 +5,7 @@ use cube_core::{
     media::signal::profiles,
     operations::{contracts, execution},
     pipeline::{self, recipe::Recipe},
+    protocol::profiles as protocol,
 };
 use std::collections::BTreeMap;
 use wasm_bindgen::prelude::*;
@@ -17,6 +18,8 @@ const SIGNAL_DOCUMENT_BYTES: usize = 24 * 1024 * 1024;
 const SIGNAL_DOCUMENT_NODES: usize = 2 * 262_144 + 16_384;
 const LEGACY_BINARY_BYTES: usize = 32 << 20;
 const LEGACY_DOCUMENT_NODES: usize = 2_500_000;
+const PROTOCOL_VALUE_BYTES: usize = 4 << 20;
+const PROTOCOL_DOCUMENT_NODES: usize = 2_500_000;
 const SIGNAL_BINARY_BYTES: usize = SIGNAL_DOCUMENT_BYTES / 4 * 3;
 
 #[wasm_bindgen]
@@ -29,6 +32,13 @@ pub fn uses_signal_limits(operation: &str) -> bool {
 #[wasm_bindgen]
 pub fn uses_legacy_limits(operation: &str) -> bool {
     legacy::OPERATIONS.iter().any(|entry| entry.id == operation)
+}
+
+#[wasm_bindgen]
+pub fn uses_protocol_limits(operation: &str) -> bool {
+    protocol::OPERATIONS
+        .iter()
+        .any(|entry| entry.id == operation)
 }
 
 #[wasm_bindgen]
@@ -51,6 +61,11 @@ pub fn runtime_limits_json() -> String {
             "inputBytes": LEGACY_BINARY_BYTES, "outputBytes": 24 << 20,
             "documentBytes": legacy::MAX_DOCUMENT, "documentDepth": DIRECT_DOCUMENT_DEPTH,
             "documentNodes": LEGACY_DOCUMENT_NODES,
+        },
+        "protocol": {
+            "inputBytes": PROTOCOL_VALUE_BYTES, "outputBytes": PROTOCOL_VALUE_BYTES,
+            "documentBytes": protocol::MAX_DOCUMENT, "documentDepth": DIRECT_DOCUMENT_DEPTH,
+            "documentNodes": PROTOCOL_DOCUMENT_NODES,
         },
         "recipe": {
             "documentBytes": pipeline::json::MAX_DOCUMENT_BYTES, "documentDepth": pipeline::json::MAX_DEPTH,
@@ -146,10 +161,17 @@ pub fn execute_legacy_json(document: &str) -> Result<String, String> {
     invoke_document(document, Transport::Legacy)
 }
 
+/// A bounded document transport for protocol reports and transfer expansion.
+#[wasm_bindgen]
+pub fn execute_protocol_json(document: &str) -> Result<String, String> {
+    invoke_document(document, Transport::Protocol)
+}
+
 enum Transport {
     Direct,
     Signal,
     Legacy,
+    Protocol,
 }
 
 fn invoke_document(document: &str, transport: Transport) -> Result<String, String> {
@@ -161,6 +183,15 @@ fn invoke_document(document: &str, transport: Transport) -> Result<String, Strin
             execution::Budget {
                 input_bytes: SIGNAL_DOCUMENT_BYTES,
                 output_bytes: profiles::MAX_DOCUMENT,
+                ..budget()
+            },
+        ),
+        Transport::Protocol => (
+            protocol::MAX_DOCUMENT,
+            PROTOCOL_DOCUMENT_NODES,
+            execution::Budget {
+                input_bytes: PROTOCOL_VALUE_BYTES,
+                output_bytes: PROTOCOL_VALUE_BYTES,
                 ..budget()
             },
         ),
@@ -191,6 +222,7 @@ fn invoke_document(document: &str, transport: Transport) -> Result<String, Strin
         Transport::Direct => true,
         Transport::Signal => uses_signal_limits(&request.operation),
         Transport::Legacy => uses_legacy_limits(&request.operation),
+        Transport::Protocol => uses_protocol_limits(&request.operation),
     };
     if !compatible {
         return Err(execution_error(execution::Failure("unsupported_operation")));
@@ -278,6 +310,35 @@ pub fn decode_signal_base64(input: &str) -> Result<Vec<u8>, String> {
         )));
     }
     decode_canonical_base64(input)
+}
+
+#[wasm_bindgen]
+pub fn encode_protocol_base64(input: &[u8]) -> Result<String, String> {
+    if input.len() > PROTOCOL_VALUE_BYTES {
+        return Err(error(OperationError::new(
+            ErrorCode::ResourceLimit,
+            "protocol bytes exceed four MiB",
+        )));
+    }
+    Ok(cube_core::encoding::base64_encode(input))
+}
+
+#[wasm_bindgen]
+pub fn decode_protocol_base64(input: &str) -> Result<Vec<u8>, String> {
+    if input.len() > PROTOCOL_VALUE_BYTES.div_ceil(3) * 4 {
+        return Err(error(OperationError::new(
+            ErrorCode::ResourceLimit,
+            "protocol byte result exceeds four MiB",
+        )));
+    }
+    let decoded = decode_canonical_base64(input)?;
+    if decoded.len() > PROTOCOL_VALUE_BYTES {
+        return Err(error(OperationError::new(
+            ErrorCode::ResourceLimit,
+            "protocol byte result exceeds four MiB",
+        )));
+    }
+    Ok(decoded)
 }
 
 #[cfg(target_arch = "wasm32")]

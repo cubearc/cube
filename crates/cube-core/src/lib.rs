@@ -27,6 +27,7 @@ pub mod numbers;
 pub mod operations;
 pub mod pipeline;
 pub mod probability;
+pub mod protocol;
 pub mod sequence;
 pub mod symbols;
 pub mod text;

@@ -439,6 +439,11 @@ const MODULES: &[Module] = &[
         crate::legacy::profiles::ANNOTATIONS,
     )
     .with_contracts(crate::legacy::profiles::CONTRACTS),
+    Module::profiled(
+        crate::protocol::profiles::OPERATIONS,
+        crate::protocol::profiles::ANNOTATIONS,
+    )
+    .with_contracts(crate::protocol::profiles::CONTRACTS),
     Module::plain(crate::text::selection::OPERATIONS),
     Module::plain(crate::text::word::OPERATIONS),
     Module::plain(crate::text::values::OPERATIONS),

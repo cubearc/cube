@@ -27,6 +27,7 @@ mod legacy;
 mod linear;
 mod numbers;
 mod numeric_analysis;
+mod protocol;
 mod reasoning;
 mod representation;
 mod sequence;
@@ -78,6 +79,7 @@ const MODULES: &[(Supports, Invoke)] = &[
     (images::supports, images::execute),
     (representation::supports, representation::execute),
     (legacy::supports, legacy::execute),
+    (protocol::supports, protocol::execute),
     (linear::supports, linear::execute),
     (numbers::supports, numbers::execute),
     (reasoning::supports, reasoning::execute),
@@ -298,6 +300,7 @@ pub(super) fn validate(
 ) -> Result<(), OperationError> {
     let budget = crate::media::signal::profiles::bound_budget(operation, budget);
     let budget = crate::legacy::profiles::bound_budget(operation, budget);
+    let budget = crate::protocol::profiles::bound_budget(operation, budget);
     prepare(operation, version, inputs, parameters, budget).map(|_| ())
 }
 pub(super) fn output_size(operation: &str, output: &Value) -> Result<usize, OperationError> {
@@ -315,6 +318,7 @@ pub(super) fn execute(
 ) -> Result<Value, OperationError> {
     let budget = crate::media::signal::profiles::bound_budget(operation, budget);
     let budget = crate::legacy::profiles::bound_budget(operation, budget);
+    let budget = crate::protocol::profiles::bound_budget(operation, budget);
     let (contract, inputs, effective) = prepare(operation, version, inputs, parameters, budget)?;
     let executor = resolve(operation).ok_or_else(|| {
         OperationError::new(

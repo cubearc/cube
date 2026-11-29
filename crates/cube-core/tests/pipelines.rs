@@ -30,7 +30,7 @@ fn run(input: Value, steps: Vec<Step>) -> Value {
 }
 #[test]
 fn typed_values_round_trip_without_implicit_text_and_all_adapters_match_descriptors() {
-    assert_eq!(pipeline::supported_adapters().len(), 114);
+    assert_eq!(pipeline::supported_adapters().len(), 123);
     for (encode, decode, known) in [
         (
             "encoding.base32.encode",
@@ -389,4 +389,53 @@ fn strict_transport_preserves_scalar_types_and_rejects_ambiguous_json() {
     )
     .unwrap();
     assert_eq!(empty.execute(text(""), &[], None).unwrap().output, text(""));
+}
+
+#[test]
+fn offline_protocol_adapters_verify_bytes_defaults_and_work_before_execution() {
+    for (encoder, decoder, input, expected) in [
+        (
+            "encoding.mime_base64.encode",
+            "encoding.mime_base64.decode",
+            bytes(b"Man"),
+            bytes(b"TWFu"),
+        ),
+        (
+            "encoding.quoted_printable.encode",
+            "encoding.quoted_printable.decode",
+            bytes(b"a \r\n"),
+            bytes(b"a=20\r\n"),
+        ),
+        (
+            "binary.cobs.encode",
+            "binary.cobs.decode",
+            bytes(&[0x11, 0, 0x22]),
+            bytes(&[2, 0x11, 2, 0x22]),
+        ),
+        (
+            "encoding.punycode.encode",
+            "encoding.punycode.decode",
+            text("bücher"),
+            text("bcher-kva"),
+        ),
+    ] {
+        assert_eq!(run(input.clone(), vec![Step::new(encoder)]), expected);
+        assert_eq!(run(expected, vec![Step::new(decoder)]), input);
+    }
+    assert_eq!(
+        run(bytes(&[0xc0]), vec![Step::new("binary.slip.encode")]),
+        bytes(&[0xdb, 0xdc, 0xc0])
+    );
+    let limits = Limits {
+        max_work_bytes: 256,
+        ..Limits::default()
+    };
+    let plan = Plan::validate(
+        Kind::Text,
+        vec![Step::new("encoding.punycode.encode")],
+        limits,
+    )
+    .unwrap();
+    let error = plan.execute(text("bücher"), &[], None).unwrap_err();
+    assert_eq!(error.error.code, ErrorCode::ResourceLimit);
 }

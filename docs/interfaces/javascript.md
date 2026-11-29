@@ -301,3 +301,10 @@ select the profile explicitly. Historical operations use their own bounded
 document transport in Node, in the browser and in the dedicated worker.
 
 See [historical encodings and media](../reference/topics/legacy-media.md).
+
+## Offline protocols
+
+The packaged `examples/protocol-profiles.mts` uses native `Uint8Array` ports
+and exact signed Unix timestamps with the same `execute` call used by other
+version 1 operations. The browser and worker use the same offline contracts.
+See [offline protocols](../reference/topics/offline-protocols.md).

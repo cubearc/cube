@@ -14,6 +14,7 @@ Use the groups for the task at hand:
 - `esolang`: run bounded Brainfuck and inspect execution/width comparisons.
 - `logic`, `graph`: analyze explicit Boolean formulas and finite multigraphs.
 - `investigate`: suggest inspections, record evidence and replay local analysis.
+- `protocol profile`: run explicit offline wire and text profiles from [named JSON requests](../reference/topics/offline-protocols.md).
 - `ops`: discover operations and their descriptions.
 
 `cube inspect path` is a top-level shortcut for basic file information.

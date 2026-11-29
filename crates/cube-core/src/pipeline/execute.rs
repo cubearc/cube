@@ -152,6 +152,7 @@ impl Prepared {
             return Ok(options.hex_length());
         }
         Ok(match self.adapter.action {
+            Action::Protocol => protocol_output_bound(self.adapter.id, size),
             Action::SemaphoreEncode => size * 6,
             Action::HtmlAsset | Action::HarAsset => size.min(crate::web::assets::MAX_ASSET_BYTES),
             Action::A1z26Encode => size * 3,
@@ -226,6 +227,9 @@ impl Prepared {
         let bytes = |data| Value::Bytes { data };
         let text = |data| Value::Text { data };
         let output = match (self.adapter.action, value, &self.arguments) {
+            (Action::Protocol, source, Arguments::Protocol(parameters)) => {
+                invoke_protocol(self.adapter.id, source, parameters)?
+            }
             (Action::SemaphoreEncode, Value::Text { data }, _) => {
                 text(crate::symbols::semaphore::encode(&data)?)
             }
@@ -571,6 +575,9 @@ impl Plan {
                     // The codec cap precedes this checked, conservative quadratic charge.
                     work += (size as u64 + 5).pow(2);
                 }
+                if matches!(step.adapter.action, Action::Protocol) {
+                    work += protocol_work_bound(step.adapter.id, size);
+                }
                 if work > self.limits.max_work_bytes {
                     return Err(Error::new(
                         ErrorCode::ResourceLimit,
@@ -649,6 +656,79 @@ impl Plan {
             intermediates,
             work_bytes_upper_bound: work,
             masked_audits,
+        })
+    }
+}
+
+fn protocol_output_bound(operation: &str, size: usize) -> usize {
+    match operation {
+        "encoding.mime_base64.encode" => {
+            let digits = size.div_ceil(3) * 4;
+            digits + digits.div_ceil(76).saturating_sub(1) * 2
+        }
+        "encoding.quoted_printable.encode" => size * 4,
+        "binary.slip.encode" => size * 2 + 2,
+        "binary.cobs.encode" => size + size / 254 + 2,
+        "encoding.punycode.encode" => size * 12 + 5,
+        "encoding.punycode.decode" => size * 4,
+        _ => size,
+    }
+}
+
+fn protocol_work_bound(operation: &str, size: usize) -> u64 {
+    // Charge the worst-case scalar scans and insertions allowed by the byte extent.
+    let size = size as u64;
+    match operation {
+        "encoding.punycode.encode" => {
+            let scalars = size.min(4096);
+            (scalars * (2 * scalars.min(size / 2) + 32)).min(16 << 20)
+        }
+        "encoding.punycode.decode" => (size * (size.saturating_sub(1) / 2 + 33)).min(16 << 20),
+        _ => size * 3,
+    }
+}
+
+fn invoke_protocol(
+    operation: &'static str,
+    input: Value,
+    parameters: &serde_json::Value,
+) -> Result<Value, OperationError> {
+    use crate::operations::execution::{self, Budget, InvocationError};
+    let failed = || {
+        OperationError::new(ErrorCode::InvalidInput, "invalid protocol pipeline data")
+            .operation(operation)
+    };
+    let (encoded, is_text) = match input {
+        Value::Bytes { data } => (
+            serde_json::json!({"base64":encoding::base64_encode(&data)}),
+            false,
+        ),
+        Value::Text { data } => (serde_json::json!(data), true),
+        _ => return Err(failed()),
+    };
+    let budget = Budget {
+        input_bytes: super::MAX_VALUE_BYTES + super::MAX_PARAMETER_BYTES,
+        output_bytes: super::MAX_VALUE_BYTES,
+        ..Budget::default()
+    };
+    let output = execution::invoke(
+        operation,
+        1,
+        &serde_json::json!({"input":encoded}),
+        parameters,
+        budget,
+    )
+    .map_err(|error| match error {
+        InvocationError::Operation(error) => error,
+        InvocationError::Code(_) => failed(),
+    })?;
+    if is_text {
+        let text = output["output"].as_str().ok_or_else(failed)?;
+        Ok(Value::Text { data: text.into() })
+    } else {
+        let encoded = output["output"]["base64"].as_str().ok_or_else(failed)?;
+        Ok(Value::Bytes {
+            data: encoding::base64_decode(encoded).map_err(|_| failed())?,
         })
     }
 }

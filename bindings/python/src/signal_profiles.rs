@@ -7,6 +7,7 @@ use cube_core::{
     media::signal::profiles as signal,
     operations::Descriptor,
     operations::execution::{self, Budget, InvocationError},
+    protocol::profiles as protocol,
 };
 use pyo3::{
     prelude::*,
@@ -79,9 +80,21 @@ pub fn execute_legacy_profile(
     execute_profile(py, operation, inputs, parameters, Catalog::Legacy)
 }
 
+/// Execute an offline protocol profile with named Python values and byte ports.
+#[pyfunction]
+pub fn execute_protocol_profile(
+    py: Python<'_>,
+    operation: &str,
+    inputs: &Bound<'_, PyDict>,
+    parameters: &Bound<'_, PyDict>,
+) -> PyResult<Py<PyAny>> {
+    execute_profile(py, operation, inputs, parameters, Catalog::Protocol)
+}
+
 enum Catalog {
     Signal,
     Legacy,
+    Protocol,
 }
 
 impl Catalog {
@@ -89,6 +102,7 @@ impl Catalog {
         match self {
             Self::Signal => (signal::OPERATIONS, signal::MAX_DOCUMENT),
             Self::Legacy => (legacy::OPERATIONS, legacy::MAX_DOCUMENT),
+            Self::Protocol => (protocol::OPERATIONS, protocol::MAX_DOCUMENT),
         }
     }
 }
@@ -135,10 +149,10 @@ fn execute_profile(
         let value = if port.semantic_type == "bytes" {
             let encoded_bound = match catalog {
                 Catalog::Signal => budget.input_bytes,
-                Catalog::Legacy => budget.input_bytes.div_ceil(3) * 4,
+                Catalog::Legacy | Catalog::Protocol => budget.input_bytes.div_ceil(3) * 4,
             };
             logical_bytes(&value, encoded_bound, id)?
-        } else if matches!(catalog, Catalog::Legacy) && port.semantic_type == "text" {
+        } else if !matches!(catalog, Catalog::Signal) && port.semantic_type == "text" {
             let text = value.cast::<PyString>()?.to_str()?;
             if text.len() > budget.input_bytes {
                 return Err(error(
@@ -152,6 +166,9 @@ fn execute_profile(
             match catalog {
                 Catalog::Signal => record_input(&value, budget.input_bytes, id)?,
                 Catalog::Legacy => typed_value(&value, budget.input_bytes, id)?,
+                Catalog::Protocol => cube_core::operations::contracts::canonical_value(
+                    typed_value(&value, budget.input_bytes, id)?,
+                ),
             }
         };
         named.insert(key, value);

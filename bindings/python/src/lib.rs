@@ -791,6 +791,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         signal_profiles::execute_legacy_profile,
         module
     )?)?;
+    module.add_function(wrap_pyfunction!(
+        signal_profiles::execute_protocol_profile,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(image::png_chunks, module)?)?;
     module.add_function(wrap_pyfunction!(inspect_exif, module)?)?;
     module.add_function(wrap_pyfunction!(file_exif, module)?)?;

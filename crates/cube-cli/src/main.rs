@@ -26,6 +26,7 @@ mod logiccmd;
 mod multisetcmd;
 mod probabilitycmd;
 mod profilecmd;
+mod protocolcmd;
 mod representationcmd;
 use input::Input;
 mod aeadcmd;
@@ -113,6 +114,11 @@ enum Command {
     Legacy {
         #[command(subcommand)]
         command: legacycmd::Command,
+    },
+    /// Parse and convert explicitly supplied offline protocols and web formats
+    Protocol {
+        #[command(subcommand)]
+        command: protocolcmd::Command,
     },
     /// Exact bounded caller-supplied multigraph queries
     Graph {
@@ -1245,6 +1251,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         Command::Pipeline { command } => pipelinecmd::run(command, &mut output)?,
         Command::Recipe { command } => recipecmd::run(command, &mut output)?,
         Command::Legacy { command } => legacycmd::run(command, &mut output)?,
+        Command::Protocol { command } => protocolcmd::run(command, &mut output)?,
         Command::Audio { command } => audiocmd::run(command, &mut output)?,
         Command::Number {
             command:

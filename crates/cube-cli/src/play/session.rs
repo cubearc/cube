@@ -1,9 +1,7 @@
-//! Interactive presentation over a PTY; all domain actions stay on the private socket.
+//! Interactive presentation over a PTY; all domain actions stay on the private control channel.
 use super::*;
-#[cfg(any(unix, test))]
 use clap::Parser;
 
-#[cfg(any(unix, test))]
 #[derive(Parser)]
 #[command(name = "cube play", disable_version_flag = true)]
 struct Line {
@@ -11,7 +9,6 @@ struct Line {
     command: Command,
 }
 
-#[cfg(any(unix, test))]
 fn command(line: &str) -> Result<Command, String> {
     if line
         .bytes()
@@ -27,7 +24,6 @@ fn command(line: &str) -> Result<Command, String> {
 }
 
 /// The terminal accepts ASCII command syntax and UUIDs; it stores no history.
-#[cfg(any(unix, test))]
 fn line(input: &mut impl Read, output: &mut impl Write) -> Result<Option<String>, OperationError> {
     let mut bytes = Vec::new();
     let mut escape = false;
@@ -84,7 +80,6 @@ fn line(input: &mut impl Read, output: &mut impl Write) -> Result<Option<String>
     }
 }
 
-#[cfg(unix)]
 fn display(output: &mut impl Write, text: &str) -> Result<(), OperationError> {
     let text = text.replace('\n', "\r\n");
     let end = text
@@ -108,7 +103,6 @@ fn display(output: &mut impl Write, text: &str) -> Result<(), OperationError> {
         .map_err(|_| error("terminal_closed"))
 }
 
-#[cfg(any(unix, test))]
 fn result_text(data: &Value) -> Result<String, OperationError> {
     let pretty = |value| serde_json::to_string_pretty(value).map_err(|_| error("invalid_reply"));
     if data.get("caller").is_none() {
@@ -134,16 +128,47 @@ fn result_text(data: &Value) -> Result<String, OperationError> {
 pub(super) fn run(
     policy: impl FnOnce() -> Result<(), OperationError>,
 ) -> Result<(), OperationError> {
-    use std::{io::BufReader, os::unix::net::UnixStream, sync::mpsc, time::Duration};
+    use std::{io::BufReader, os::unix::net::UnixStream};
     if !std::io::stdin().is_terminal() || !std::io::stderr().is_terminal() {
         return Err(error("context_unavailable"));
     }
     let fd = rustix::io::dup(std::io::stdout()).map_err(|_| error("context_unavailable"))?;
-    let mut control = UnixStream::from(fd);
+    let control = UnixStream::from(fd);
     control
         .peer_addr()
         .map_err(|_| error("context_unavailable"))?;
-    let mut reader = BufReader::new(control.try_clone().map_err(|_| error("transport_closed"))?);
+    let reader = BufReader::new(control.try_clone().map_err(|_| error("transport_closed"))?);
+    run_with_io(
+        reader,
+        control,
+        std::io::stdin().lock(),
+        std::io::stderr().lock(),
+        || {
+            let size = rustix::termios::tcgetwinsize(std::io::stdin())
+                .map_err(|_| error("terminal_closed"))?;
+            Ok((size.ws_col, size.ws_row))
+        },
+        policy,
+    )
+}
+
+/// Run the contextual CLI in a dedicated helper process with separate private
+/// control pipes and terminal streams. The host supplies live terminal dimensions.
+/// The owner reader starts before the final host policy. No interactive input is
+/// consumed until the policy and versioned bootstrap both succeed.
+///
+/// Only use this entry point in a disposable process. Losing the owner channel,
+/// a malformed control frame or a full control queue terminates that process
+/// even while a terminal read is blocked.
+pub fn run_with_io(
+    mut reader: impl BufRead + Send + 'static,
+    mut control: impl Write,
+    mut input: impl Read,
+    mut output: impl Write,
+    dimensions: impl Fn() -> Result<(u16, u16), OperationError>,
+    policy: impl FnOnce() -> Result<(), OperationError>,
+) -> Result<(), OperationError> {
+    use std::{sync::mpsc, time::Duration};
     let (send, receive) = mpsc::sync_channel(2);
     std::thread::Builder::new()
         .name("terminal-owner".into())
@@ -172,8 +197,6 @@ pub(super) fn run(
     };
     let mut attached = bootstrap()?;
     let context = attached.context.clone();
-    let mut input = std::io::stdin().lock();
-    let mut output = std::io::stderr().lock();
     display(
         &mut output,
         "Cube contextual terminal. Type help, selected, size or exit.\nCtrl+C clears input. Runs continue until completed or explicitly cancelled.",
@@ -194,12 +217,8 @@ pub(super) fn run(
                 continue;
             }
             "size" => {
-                let size = rustix::termios::tcgetwinsize(std::io::stdin())
-                    .map_err(|_| error("terminal_closed"))?;
-                display(
-                    &mut output,
-                    &format!("{} columns, {} rows", size.ws_col, size.ws_row),
-                )?;
+                let (columns, rows) = dimensions()?;
+                display(&mut output, &format!("{columns} columns, {rows} rows"))?;
                 continue;
             }
             _ => (),

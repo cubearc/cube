@@ -12,6 +12,7 @@ use std::io::{BufRead, IsTerminal, Read, Write};
 mod external;
 mod session;
 pub use external::run as run_external;
+pub use session::run_with_io as run_session_with_io;
 
 pub const PROTOCOL: u32 = 1;
 pub const FRAME_BYTES: usize = 262_144;

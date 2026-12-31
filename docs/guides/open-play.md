@@ -22,7 +22,8 @@ execution. Its standalone preview does not require a container runtime.
 
 ## Use an external terminal
 
-In Play, open **Toggle Cube terminal**, then choose **Use external terminal**.
+On macOS or Linux, open **Toggle Cube terminal** in Play and choose
+**Use external terminal**. On Windows, use the built-in terminal described below.
 Copy the displayed `cube play --context '/absolute/path/context.json'` prefix into
 your own terminal and append a contextual command:
 
@@ -54,8 +55,11 @@ coordinator as **Run cell**. Its inline evidence records **Started by: Cube CLI*
 Without an issued context file or an inherited app session, contextual commands
 return `context_unavailable`.
 
-The in-app terminal runs the real `cube play session` client in a native PTY. Type
-`help` for contextual commands, or choose **Insert selected Run** and press Enter.
+Play runs the Cube CLI in a native terminal. On macOS and Linux it launches
+`cube play session` in a PTY. On Windows x64 the isolated helper hosts the same
+CLI session in ConPTY. Private pipes carry requests separately from the text
+you see. Type `help` for contextual commands, or choose **Insert selected Run**
+and press Enter.
 `selected` invokes the saved selection with a fresh Run identity. Ctrl+C clears the
 command draft; use `run cancel ID` to cancel accepted work. Closing the terminal
 leaves accepted Runs supervised by the engine. **Reconnect** selects the current
